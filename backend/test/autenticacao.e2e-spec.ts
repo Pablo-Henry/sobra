@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { criarAppTeste } from './utilitarios-e2e';
+import { criarAppTeste, limparUsuariosTeste } from './utilitarios-e2e';
 
 describe('Autenticação (e2e)', () => {
   let app: INestApplication;
@@ -15,7 +15,16 @@ describe('Autenticação (e2e)', () => {
   };
 
   beforeAll(async () => { app = await criarAppTeste(); });
-  afterAll(async () => { await app.close(); });
+  afterAll(async () => {
+    // Limpa os usuários fixos criados aqui para a suíte poder rodar de novo sem 409.
+    await limparUsuariosTeste(
+      'maria@exemplo.com',
+      'outra@exemplo.com',
+      'cpf.corrida.a@exemplo.com',
+      'cpf.corrida.b@exemplo.com',
+    );
+    await app.close();
+  });
 
   it('cadastra, normaliza os dados e não devolve a senha', async () => {
     const resposta = await request(app.getHttpServer()).post('/api/auth/cadastro').send(corpoValido);

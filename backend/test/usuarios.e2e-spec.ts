@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { cadastrarUsuarioTeste, criarAppTeste } from './utilitarios-e2e';
+import { cadastrarUsuarioTeste, criarAppTeste, limparUsuariosTeste } from './utilitarios-e2e';
 
 describe('Usuários (e2e)', () => {
   let app: INestApplication;
@@ -11,6 +11,8 @@ describe('Usuários (e2e)', () => {
     token = (await cadastrarUsuarioTeste(app, 'perfil', '52998224725')).token;
   });
   afterAll(async () => {
+    // Limpa o usuário fixo criado aqui para a suíte poder rodar de novo sem 409.
+    await limparUsuariosTeste('teste.perfil@exemplo.com');
     await app.close();
   });
 
