@@ -4,3 +4,4 @@ dist/
 coverage/
 .env
 backend/src/generated/
+.claude/
