@@ -43,4 +43,13 @@ describe('Usuários (e2e)', () => {
       .send({ email: 'novo@exemplo.com' });
     expect(comEmail.status).toBe(400);
   });
+
+  it('recusa corpo vazio', async () => {
+    const resposta = await request(app.getHttpServer())
+      .patch('/api/usuarios/eu')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.codigo).toBe('VALIDACAO_FALHOU');
+  });
 });

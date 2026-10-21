@@ -42,4 +42,5 @@ export const MENSAGENS_CAMPO = {
   nomeMeta: 'Dê um nome à meta (de 2 a 60 caracteres).',
   prazoMeta: 'O prazo precisa ser uma data futura.',
   tipo: 'Escolha entrada ou saída.',
+  nenhumCampoInformado: 'Informe pelo menos um campo para atualizar.',
 };
