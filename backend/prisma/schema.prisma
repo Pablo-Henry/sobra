@@ -1,0 +1,68 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TipoLancamento {
+  ENTRADA
+  SAIDA
+}
+
+model Usuario {
+  id                String       @id @default(uuid())
+  nome              String       @db.VarChar(100)
+  dataNascimento    DateTime     @db.Date
+  email             String       @unique @db.VarChar(150)
+  telefone          String       @db.VarChar(11)
+  cpf               String       @unique @db.Char(11)
+  salarioEmCentavos Int
+  senhaHash         String
+  criadoEm          DateTime     @default(now())
+  atualizadoEm      DateTime     @updatedAt
+  lancamentos       Lancamento[]
+  categorias        Categoria[]
+  meta              Meta?
+}
+
+model Categoria {
+  id          String         @id @default(uuid())
+  nome        String         @db.VarChar(40)
+  tipo        TipoLancamento
+  icone       String         @db.VarChar(40)
+  usuarioId   String?
+  usuario     Usuario?       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  lancamentos Lancamento[]
+
+  @@unique([usuarioId, nome, tipo])
+}
+
+model Lancamento {
+  id              String         @id @default(uuid())
+  tipo            TipoLancamento
+  descricao       String         @db.VarChar(100)
+  valorEmCentavos Int
+  data            DateTime       @db.Date
+  categoriaId     String
+  categoria       Categoria      @relation(fields: [categoriaId], references: [id])
+  usuarioId       String
+  usuario         Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  criadoEm        DateTime       @default(now())
+  atualizadoEm    DateTime       @updatedAt
+
+  @@index([usuarioId, tipo, data])
+}
+
+model Meta {
+  id                  String    @id @default(uuid())
+  nome                String    @db.VarChar(60)
+  valorAlvoEmCentavos Int
+  prazo               DateTime? @db.Date
+  usuarioId           String    @unique
+  usuario             Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  criadoEm            DateTime  @default(now())
+}
