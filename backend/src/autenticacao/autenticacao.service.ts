@@ -7,7 +7,7 @@ import { MENSAGENS_CAMPO } from '../comum/mensagens';
 import { calcularIdade } from '../comum/utilitarios/datas';
 import { telefoneValido } from '../comum/validadores/regras';
 import { mapearUsuario } from '../usuarios/usuario.mapeador';
-import { Usuario } from '../generated/prisma/client';
+import { Prisma, Usuario } from '../generated/prisma/client';
 import { CadastroDto } from './dto/cadastro.dto';
 import { EntrarDto } from './dto/entrar.dto';
 
@@ -25,17 +25,24 @@ export class AutenticacaoService {
     await this.garantirEmailECpfLivres(dados.email, dados.cpf);
 
     const senhaHash = await bcrypt.hash(dados.senha, CUSTO_BCRYPT);
-    const usuario = await this.prisma.usuario.create({
-      data: {
-        nome: dados.nome,
-        dataNascimento: new Date(dados.dataNascimento),
-        email: dados.email,
-        telefone: dados.telefone,
-        cpf: dados.cpf,
-        salarioEmCentavos: dados.salarioEmCentavos,
-        senhaHash: senhaHash,
-      },
-    });
+    let usuario: Usuario;
+    try {
+      usuario = await this.prisma.usuario.create({
+        data: {
+          nome: dados.nome,
+          dataNascimento: new Date(dados.dataNascimento),
+          email: dados.email,
+          telefone: dados.telefone,
+          cpf: dados.cpf,
+          salarioEmCentavos: dados.salarioEmCentavos,
+          senhaHash: senhaHash,
+        },
+      });
+    } catch (erro) {
+      // A checagem prévia evita a maioria dos casos, mas não cobre a corrida
+      // de dois cadastros simultâneos com o mesmo e-mail/CPF
+      throw this.traduzirErroDeCadastroDuplicado(erro);
+    }
     return this.montarRespostaComToken(usuario);
   }
 
@@ -78,6 +85,19 @@ export class AutenticacaoService {
     if (comCpf) {
       throw new ExcecaoApi(409, 'CPF_JA_CADASTRADO');
     }
+  }
+
+  // Converte a violação de unique do banco (corrida entre duas requisições) no erro certo
+  private traduzirErroDeCadastroDuplicado(erro: unknown): unknown {
+    const ehViolacaoDeUnique = erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002';
+    if (!ehViolacaoDeUnique) {
+      return erro;
+    }
+    const colunas = (erro.meta?.target as string[] | undefined) ?? [];
+    if (colunas.includes('cpf')) {
+      return new ExcecaoApi(409, 'CPF_JA_CADASTRADO');
+    }
+    return new ExcecaoApi(409, 'EMAIL_JA_CADASTRADO');
   }
 
   private async montarRespostaComToken(usuario: Usuario) {

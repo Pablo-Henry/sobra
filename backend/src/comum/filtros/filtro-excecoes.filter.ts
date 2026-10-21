@@ -1,4 +1,5 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { CodigoErro, MENSAGENS_ERRO } from '../mensagens';
 import { ErroDeCampo, ExcecaoApi } from '../excecao-api';
 
@@ -28,6 +29,10 @@ export class FiltroExcecoes implements ExceptionFilter {
       status = excecao.getStatus();
       codigo = excecao.codigo;
       erros = excecao.erros;
+    } else if (excecao instanceof Prisma.PrismaClientKnownRequestError && excecao.code === 'P2025') {
+      // Registro não encontrado no Prisma (ex.: update/delete em id inexistente)
+      status = 404;
+      codigo = 'NAO_ENCONTRADO';
     } else if (excecao instanceof HttpException) {
       status = excecao.getStatus();
       codigo = codigoPadraoDoStatus(status);
