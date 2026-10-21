@@ -41,7 +41,7 @@ export class AutenticacaoService {
     } catch (erro) {
       // A checagem prévia evita a maioria dos casos, mas não cobre a corrida
       // de dois cadastros simultâneos com o mesmo e-mail/CPF
-      throw this.traduzirErroDeCadastroDuplicado(erro);
+      throw await this.traduzirErroDeCadastroDuplicado(erro, dados.email);
     }
     return this.montarRespostaComToken(usuario);
   }
@@ -87,17 +87,20 @@ export class AutenticacaoService {
     }
   }
 
-  // Converte a violação de unique do banco (corrida entre duas requisições) no erro certo
-  private traduzirErroDeCadastroDuplicado(erro: unknown): unknown {
+  // Converte a violação de unique do banco (corrida entre duas requisições) no erro certo.
+  // Não dá pra confiar em erro.meta.target: com o driver adapter @prisma/adapter-pg ele não
+  // vem como array de colunas, então refazemos a busca para descobrir qual campo colidiu.
+  private async traduzirErroDeCadastroDuplicado(erro: unknown, email: string): Promise<unknown> {
     const ehViolacaoDeUnique = erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002';
     if (!ehViolacaoDeUnique) {
       return erro;
     }
-    const colunas = (erro.meta?.target as string[] | undefined) ?? [];
-    if (colunas.includes('cpf')) {
-      return new ExcecaoApi(409, 'CPF_JA_CADASTRADO');
+    const existeEmail = await this.prisma.usuario.findUnique({ where: { email } });
+    if (existeEmail) {
+      return new ExcecaoApi(409, 'EMAIL_JA_CADASTRADO');
     }
-    return new ExcecaoApi(409, 'EMAIL_JA_CADASTRADO');
+    // Usuario só tem id (uuid, nunca colide), email e cpf como unique. Se não foi o e-mail, foi o CPF
+    return new ExcecaoApi(409, 'CPF_JA_CADASTRADO');
   }
 
   private async montarRespostaComToken(usuario: Usuario) {

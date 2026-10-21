@@ -45,6 +45,23 @@ describe('Autenticação (e2e)', () => {
     expect(campos).toEqual(expect.arrayContaining(['cpf', 'senha']));
   });
 
+  it('corrida de CPF duplicado responde 409 CPF_JA_CADASTRADO para o perdedor (nunca 500)', async () => {
+    const cpfCompartilhado = '12345678909';
+    const corpoComCpf = (sufixoEmail: string) => ({
+      ...corpoValido,
+      email: `cpf.corrida.${sufixoEmail}@exemplo.com`,
+      cpf: cpfCompartilhado,
+    });
+    const [respostaA, respostaB] = await Promise.all([
+      request(app.getHttpServer()).post('/api/auth/cadastro').send(corpoComCpf('a')),
+      request(app.getHttpServer()).post('/api/auth/cadastro').send(corpoComCpf('b')),
+    ]);
+    const statusOrdenados = [respostaA.status, respostaB.status].sort();
+    expect(statusOrdenados).toEqual([201, 409]);
+    const perdedora = respostaA.status === 409 ? respostaA : respostaB;
+    expect(perdedora.body.codigo).toBe('CPF_JA_CADASTRADO');
+  });
+
   it('recusa campos extras', async () => {
     const resposta = await request(app.getHttpServer())
       .post('/api/auth/entrar')
