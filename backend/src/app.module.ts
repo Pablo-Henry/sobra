@@ -7,6 +7,7 @@ import { AutenticacaoModule } from './autenticacao/autenticacao.module';
 import { JwtAuthGuard } from './autenticacao/jwt-auth.guard';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { CategoriasModule } from './categorias/categorias.module';
+import { LancamentosModule } from './lancamentos/lancamentos.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CategoriasModule } from './categorias/categorias.module';
     AutenticacaoModule,
     UsuariosModule,
     CategoriasModule,
+    LancamentosModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })

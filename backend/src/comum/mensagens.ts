@@ -43,4 +43,7 @@ export const MENSAGENS_CAMPO = {
   prazoMeta: 'O prazo precisa ser uma data futura.',
   tipo: 'Escolha entrada ou saída.',
   nenhumCampoInformado: 'Informe pelo menos um campo para atualizar.',
+  mes: 'Informe um mês entre 1 e 12.',
+  ano: 'Informe um ano válido, a partir de 2000.',
+  pagina: 'Informe uma página válida, a partir de 1.',
 };
