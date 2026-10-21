@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
 import { AutenticacaoModule } from './autenticacao/autenticacao.module';
 import { JwtAuthGuard } from './autenticacao/jwt-auth.guard';
+import { UsuariosModule } from './usuarios/usuarios.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { JwtAuthGuard } from './autenticacao/jwt-auth.guard';
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 5 }]),
     PrismaModule,
     AutenticacaoModule,
+    UsuariosModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
