@@ -35,6 +35,7 @@ lerna-debug.log*
 
 # dotenv real (só o .env.exemplo é versionado)
 .env
+.env.test
 
 # cliente Prisma gerado
 /src/generated
