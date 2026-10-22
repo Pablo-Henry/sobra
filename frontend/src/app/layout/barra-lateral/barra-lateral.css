@@ -86,8 +86,9 @@
 }
 
 .barra-lateral__link.ativo {
-  background: var(--cor-primaria);
+  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
   color: #041119;
+  box-shadow: 0 4px 14px rgba(var(--cor-primaria-rgb), .35);
 }
 
 :host-context([data-bs-theme="dark"]) .barra-lateral__link.ativo {

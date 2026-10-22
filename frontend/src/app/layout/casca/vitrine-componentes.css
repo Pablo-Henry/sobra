@@ -39,3 +39,22 @@
 .vitrine-componentes__campo {
   max-width: 360px;
 }
+
+.vitrine-componentes__barras {
+  max-width: 420px;
+}
+
+.vitrine-componentes__barra-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.vitrine-componentes__barra-legenda {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}

@@ -12,13 +12,25 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--cor-primaria);
+  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
+  box-shadow: 0 6px 16px rgba(var(--cor-primaria-rgb), .32);
   color: #fff;
   margin-bottom: var(--espaco-2);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.cartao-resumo:hover .cartao-resumo__icone {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 22px rgba(var(--cor-primaria-rgb), .4);
 }
 
 .cartao-resumo__icone--perigo {
-  background: var(--cor-perigo);
+  background: linear-gradient(135deg, var(--cor-perigo), color-mix(in srgb, var(--cor-perigo) 70%, black));
+  box-shadow: 0 6px 16px rgb(232 69 44 / .32);
+}
+
+.cartao-resumo:hover .cartao-resumo__icone--perigo {
+  box-shadow: 0 10px 22px rgb(232 69 44 / .4);
 }
 
 .cartao-resumo__valor {

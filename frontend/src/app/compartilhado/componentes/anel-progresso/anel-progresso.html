@@ -1,5 +1,11 @@
 <div class="anel-progresso" role="img" [attr.aria-label]="rotulo() + ': ' + percentual() + ' por cento'">
   <svg viewBox="0 0 120 120" class="anel-progresso__svg" aria-hidden="true">
+    <defs>
+      <linearGradient [attr.id]="idGradiente" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" class="anel-progresso__parada-inicio" />
+        <stop offset="100%" class="anel-progresso__parada-fim" />
+      </linearGradient>
+    </defs>
     <circle class="anel-progresso__trilho" cx="60" cy="60" [attr.r]="raio" />
     <circle
       #arco
@@ -7,6 +13,7 @@
       cx="60"
       cy="60"
       [attr.r]="raio"
+      [attr.stroke]="'url(#' + idGradiente + ')'"
       [attr.stroke-dasharray]="circunferencia"
       [attr.stroke-dashoffset]="circunferencia"
     />

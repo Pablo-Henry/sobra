@@ -4,6 +4,10 @@ import { gsap } from 'gsap';
 const RAIO = 52;
 const CIRCUNFERENCIA = 2 * Math.PI * RAIO;
 
+// Cada anel precisa de um id de gradiente próprio, senão todos os SVGs da
+// página apontariam para o mesmo <linearGradient>.
+let proximoIdGradiente = 0;
+
 // Anel de progresso em SVG: o traço desenha com GSAP até o percentual informado.
 @Component({
   selector: 'app-anel-progresso',
@@ -16,6 +20,7 @@ export class AnelProgresso implements OnDestroy {
 
   protected readonly raio = RAIO;
   protected readonly circunferencia = CIRCUNFERENCIA;
+  protected readonly idGradiente = `anel-progresso-gradiente-${proximoIdGradiente++}`;
 
   private readonly elementoArco = viewChild.required<ElementRef<SVGCircleElement>>('arco');
   private readonly elementoNumero = viewChild.required<ElementRef<HTMLElement>>('numero');
