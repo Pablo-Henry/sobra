@@ -5,6 +5,8 @@ import { ErroDto } from '../comum/swagger/erro.dto';
 import { AtualizarLancamentoDto } from './dto/atualizar-lancamento.dto';
 import { CriarLancamentoDto } from './dto/criar-lancamento.dto';
 import { FiltroLancamentosDto } from './dto/filtro-lancamentos.dto';
+import { LancamentoDto } from './dto/lancamento.dto';
+import { PaginaLancamentosDto } from './dto/pagina-lancamentos.dto';
 import { LancamentosService } from './lancamentos.service';
 
 @ApiTags('Lançamentos')
@@ -15,7 +17,7 @@ export class LancamentosController {
 
   @Get()
   @ApiOperation({ summary: 'Listar lançamentos do mês' })
-  @ApiResponse({ status: 200, description: 'Página de lançamentos' })
+  @ApiResponse({ status: 200, description: 'Página de lançamentos', type: PaginaLancamentosDto })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   listar(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroLancamentosDto) {
@@ -24,7 +26,7 @@ export class LancamentosController {
 
   @Post()
   @ApiOperation({ summary: 'Criar lançamento (entrada ou saída)' })
-  @ApiResponse({ status: 201, description: 'Lançamento criado' })
+  @ApiResponse({ status: 201, description: 'Lançamento criado', type: LancamentoDto })
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   criar(@UsuarioAtual() usuarioId: string, @Body() dados: CriarLancamentoDto) {
@@ -33,7 +35,7 @@ export class LancamentosController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Editar lançamento' })
-  @ApiResponse({ status: 200, description: 'Lançamento atualizado' })
+  @ApiResponse({ status: 200, description: 'Lançamento atualizado', type: LancamentoDto })
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 404, description: 'Lançamento não encontrado', type: ErroDto })

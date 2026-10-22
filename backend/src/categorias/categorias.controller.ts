@@ -4,6 +4,7 @@ import { UsuarioAtual } from '../comum/decorators/usuario-atual.decorator';
 import { ErroDto } from '../comum/swagger/erro.dto';
 import { TipoLancamento } from '../generated/prisma/client';
 import { CategoriasService } from './categorias.service';
+import { CategoriaDto } from './dto/categoria.dto';
 import { CriarCategoriaDto } from './dto/criar-categoria.dto';
 
 @ApiTags('Categorias')
@@ -15,7 +16,7 @@ export class CategoriasController {
   @Get()
   @ApiOperation({ summary: 'Listar categorias' })
   @ApiQuery({ name: 'tipo', enum: TipoLancamento, required: false })
-  @ApiResponse({ status: 200, description: 'Categorias padrão do sistema e do usuário' })
+  @ApiResponse({ status: 200, description: 'Categorias padrão do sistema e do usuário', type: [CategoriaDto] })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   listar(@UsuarioAtual() usuarioId: string, @Query('tipo') tipo?: TipoLancamento) {
     return this.categoriasService.listar(usuarioId, tipo);
@@ -23,7 +24,7 @@ export class CategoriasController {
 
   @Post()
   @ApiOperation({ summary: 'Criar categoria própria' })
-  @ApiResponse({ status: 201, description: 'Categoria criada' })
+  @ApiResponse({ status: 201, description: 'Categoria criada', type: CategoriaDto })
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 409, description: 'Já existe uma categoria com este nome e tipo', type: ErroDto })
