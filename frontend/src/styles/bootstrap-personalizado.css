@@ -194,3 +194,30 @@ a { text-decoration: none; }
     animation-duration: .01ms !important;
   }
 }
+
+/* Visual do SweetAlert2 (modais de confirmação e toasts) seguindo o design system. */
+.sobra-modal {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-elevada);
+  font-family: var(--fonte-texto);
+}
+.sobra-modal-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--cor-texto);
+}
+.sobra-modal-texto {
+  color: var(--cor-texto-suave);
+}
+.sobra-modal-acoes {
+  gap: var(--espaco-3);
+}
+.sobra-toast {
+  background: var(--cor-superficie) !important;
+  color: var(--cor-texto) !important;
+  border-radius: var(--raio-card) !important;
+  box-shadow: var(--sombra-elevada) !important;
+}
