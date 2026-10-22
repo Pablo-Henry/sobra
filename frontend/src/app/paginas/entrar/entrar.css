@@ -122,13 +122,16 @@
 .campo-senha__botao {
   position: absolute;
   top: 50%;
-  right: var(--espaco-2);
+  right: 0;
   transform: translateY(-50%);
   border: 0;
   background: transparent;
   color: var(--cor-texto-suave);
   display: inline-flex;
-  padding: var(--espaco-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   transition: color .2s ease, background-color .2s ease;
 }

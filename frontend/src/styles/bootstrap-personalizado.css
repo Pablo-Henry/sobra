@@ -35,13 +35,13 @@ a { text-decoration: none; }
 }
 
 .btn-primario {
-  background: var(--cor-primaria);
+  background: var(--cor-primaria-botao);
   color: #fff;
   border: 0;
 }
 
 .btn-primario:hover {
-  background: var(--cor-primaria-hover);
+  background: var(--cor-primaria-botao-hover);
   color: #fff;
   transform: translateY(-1px);
   box-shadow: var(--sombra-suave);
@@ -59,9 +59,16 @@ a { text-decoration: none; }
 }
 
 .btn-perigo {
-  background: var(--cor-perigo);
+  background: var(--cor-perigo-botao);
   color: #fff;
   border: 0;
+}
+
+.btn-perigo:hover {
+  background: var(--cor-perigo-botao-hover);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: var(--sombra-suave);
 }
 
 .btn:disabled,

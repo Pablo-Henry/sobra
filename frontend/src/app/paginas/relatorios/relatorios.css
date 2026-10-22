@@ -53,7 +53,7 @@
 
 .relatorios__select-mes {
   width: auto;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 /* Seletor de ano: mesmo espírito do seletor de mês/ano do Painel, só que sem o mês. */
@@ -72,8 +72,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: transparent;

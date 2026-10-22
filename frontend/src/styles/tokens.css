@@ -16,6 +16,13 @@
   --cor-borda: #e5ece8;
   --cor-perigo: #e8452c;
   --cor-alerta: #eba51b;
+
+  /* Variantes escurecidas só para fundo de botão: texto branco precisa de 4.5:1 de contraste. */
+  --cor-primaria-botao: #1c8244;
+  --cor-primaria-botao-hover: #166b38;
+  --cor-perigo-botao: #c23118;
+  --cor-perigo-botao-hover: #a82813;
+
   --sombra-suave: 0 1px 2px rgb(4 17 25 / .04), 0 10px 28px rgb(4 17 25 / .07);
   --sombra-elevada: 0 2px 6px rgb(4 17 25 / .06), 0 20px 48px rgb(4 17 25 / .14);
 
@@ -49,6 +56,13 @@
   --cor-borda: #1c3440;
   --cor-perigo: #ff6b55;
   --cor-alerta: #f5b93a;
+
+  /* Variantes escurecidas só para fundo de botão (tema escuro usa tons mais escuros que a cor-base). */
+  --cor-primaria-botao: #198144;
+  --cor-primaria-botao-hover: #146b38;
+  --cor-perigo-botao: #c53822;
+  --cor-perigo-botao-hover: #a9301d;
+
   --sombra-suave: 0 1px 2px rgb(0 0 0 / .25), 0 10px 28px rgb(0 0 0 / .38);
   --sombra-elevada: 0 2px 6px rgb(0 0 0 / .3), 0 20px 48px rgb(0 0 0 / .55);
 }
