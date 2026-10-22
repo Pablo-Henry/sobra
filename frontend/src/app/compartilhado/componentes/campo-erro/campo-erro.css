@@ -1,0 +1,10 @@
+/* Mensagem de erro abaixo do campo, sempre com ícone e texto (nunca só cor). */
+.campo-erro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--cor-perigo);
+  font-size: 13px;
+  font-weight: 500;
+}

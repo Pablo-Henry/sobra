@@ -1,0 +1,26 @@
+/* O trilho e as opções usam a classe global; aqui só o indicador que desliza com GSAP. */
+.toggle-segmentado {
+  position: relative;
+}
+
+.toggle-segmentado__indicador {
+  position: absolute;
+  top: var(--espaco-1);
+  left: 0;
+  bottom: var(--espaco-1);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-suave);
+  will-change: transform, width;
+}
+
+/* O indicador já dá o fundo e a sombra; a opção ativa só muda a cor do texto. */
+.toggle-segmentado__opcao {
+  position: relative;
+  z-index: 1;
+}
+
+.toggle-segmentado__opcao[aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+}

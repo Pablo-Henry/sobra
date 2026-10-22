@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* Link "Pular para o conteúdo": fora da tela até receber foco pelo teclado. */
+.casca-pular {
+  position: fixed;
+  top: -100px;
+  left: var(--espaco-4);
+  z-index: 50;
+  padding: var(--espaco-3) var(--espaco-5);
+  border-radius: var(--raio-input);
+  background: var(--cor-primaria);
+  color: #fff;
+  font-weight: 500;
+  transition: top .2s ease;
+}
+
+.casca-pular:focus-visible {
+  top: var(--espaco-3);
+  outline: 2px solid var(--cor-marinho);
+  outline-offset: 2px;
+}
+
+.casca-conteudo {
+  min-height: 100dvh;
+  padding: var(--espaco-5) var(--espaco-4) calc(80px + env(safe-area-inset-bottom));
+}
+
+.casca-conteudo:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 992px) {
+  .casca-conteudo {
+    margin-left: 248px;
+    padding: var(--espaco-7) var(--espaco-7);
+  }
+}

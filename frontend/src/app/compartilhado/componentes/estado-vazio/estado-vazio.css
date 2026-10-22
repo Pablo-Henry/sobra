@@ -1,0 +1,30 @@
+/* Estado vazio: ícone suave, texto curto e um convite claro à ação. */
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.estado-vazio__icone {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria);
+}
+
+.estado-vazio__titulo {
+  margin: 0;
+  color: var(--cor-texto);
+}
+
+.estado-vazio__texto {
+  margin: 0;
+  max-width: 320px;
+  color: var(--cor-texto-suave);
+}

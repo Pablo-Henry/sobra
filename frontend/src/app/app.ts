@@ -1,13 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { AlternadorTema } from './compartilhado/componentes/alternador-tema/alternador-tema';
 
-// Tela temporária só para validar visualmente o design system (Tarefa 12).
-// As telas de verdade (Entrar, Painel, Relatórios, Perfil) chegam nas próximas tarefas.
+// Raiz do app: só o roteador. A Casca (cabeçalho, barra lateral, navegação) mora nas rotas.
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, AlternadorTema],
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
 export class App {}

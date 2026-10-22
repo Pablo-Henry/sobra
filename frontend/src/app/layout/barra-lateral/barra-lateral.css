@@ -1,0 +1,130 @@
+/* Barra lateral fixa do desktop: fundo marinho, texto claro. Só aparece a partir de lg. */
+.barra-lateral {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .barra-lateral {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: 248px;
+    padding: var(--espaco-5) var(--espaco-4);
+    background: var(--cor-marinho);
+    color: #f5fbf8;
+    border-right: 1px solid transparent;
+  }
+}
+
+/* No escuro, marinho sobre marinho perde contraste: troca para a superfície suave com borda. */
+[data-bs-theme="dark"] .barra-lateral {
+  background: var(--cor-superficie-suave);
+  border-right-color: var(--cor-borda);
+}
+
+.barra-lateral__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding-inline: var(--espaco-2);
+  margin-bottom: var(--espaco-6);
+}
+
+.barra-lateral__ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  flex-shrink: 0;
+}
+
+.barra-lateral__nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 20px;
+  color: #f5fbf8;
+}
+
+[data-bs-theme="dark"] .barra-lateral__nome {
+  color: var(--cor-texto);
+}
+
+.barra-lateral__navegacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+.barra-lateral__link {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 44px;
+  padding-inline: var(--espaco-3);
+  border-radius: var(--raio-input);
+  color: rgba(245, 251, 248, .7);
+  font-weight: 500;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+[data-bs-theme="dark"] .barra-lateral__link {
+  color: var(--cor-texto-suave);
+}
+
+.barra-lateral__link:hover {
+  background: rgba(245, 251, 248, .08);
+  color: #f5fbf8;
+}
+
+[data-bs-theme="dark"] .barra-lateral__link:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.barra-lateral__link.ativo {
+  background: var(--cor-primaria);
+  color: #041119;
+}
+
+[data-bs-theme="dark"] .barra-lateral__link.ativo {
+  color: #041119;
+}
+
+.barra-lateral__rodape {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid rgba(245, 251, 248, .12);
+}
+
+[data-bs-theme="dark"] .barra-lateral__rodape {
+  border-top-color: var(--cor-borda);
+}
+
+.barra-lateral__sair {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 44px;
+  padding-inline: var(--espaco-3);
+  border: 0;
+  border-radius: var(--raio-input);
+  background: transparent;
+  color: rgba(245, 251, 248, .7);
+  font-weight: 500;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+[data-bs-theme="dark"] .barra-lateral__sair {
+  color: var(--cor-texto-suave);
+}
+
+.barra-lateral__sair:hover {
+  background: rgba(232, 69, 44, .16);
+  color: var(--cor-perigo);
+}

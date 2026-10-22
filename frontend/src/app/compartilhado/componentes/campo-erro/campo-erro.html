@@ -1,0 +1,6 @@
+@if (estaInvalido()) {
+  <p class="campo-erro" [id]="idCampo() + '-erro'" role="alert">
+    <lucide-icon [img]="iconeErro" [size]="14" aria-hidden="true" />
+    {{ primeiraMensagem() }}
+  </p>
+}

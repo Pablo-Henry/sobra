@@ -1,0 +1,8 @@
+<article class="cartao cartao-resumo">
+  <div class="cartao-resumo__icone" [class.cartao-resumo__icone--perigo]="tipo() === 'saida'">
+    <lucide-icon [img]="icone()" [size]="22" aria-hidden="true" />
+  </div>
+  <p class="rotulo">{{ rotulo() }}</p>
+  <p class="valor-monetario cartao-resumo__valor" #valor aria-live="polite">R$ 0,00</p>
+  <span class="badge-status" [class]="classeBadge()">{{ textoBadge() }}</span>
+</article>

@@ -1,0 +1,27 @@
+/* Cartão de resumo: ícone em círculo, rótulo, valor grande e badge de status. */
+.cartao-resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.cartao-resumo__icone {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  color: #fff;
+  margin-bottom: var(--espaco-2);
+}
+
+.cartao-resumo__icone--perigo {
+  background: var(--cor-perigo);
+}
+
+.cartao-resumo__valor {
+  font-size: 28px;
+  margin: 0;
+}

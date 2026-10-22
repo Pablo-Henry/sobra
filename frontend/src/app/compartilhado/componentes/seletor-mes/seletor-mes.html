@@ -1,0 +1,21 @@
+<div class="seletor-mes">
+  <button
+    type="button"
+    class="seletor-mes__botao"
+    aria-label="Mês anterior"
+    (click)="irParaMesAnterior()"
+  >
+    <lucide-icon [img]="iconeAnterior" [size]="20" aria-hidden="true" />
+  </button>
+
+  <p class="seletor-mes__rotulo" aria-live="polite">{{ rotulo() }}</p>
+
+  <button
+    type="button"
+    class="seletor-mes__botao"
+    aria-label="Próximo mês"
+    (click)="irParaProximoMes()"
+  >
+    <lucide-icon [img]="iconeProximo" [size]="20" aria-hidden="true" />
+  </button>
+</div>

@@ -1,0 +1,12 @@
+<ul class="requisitos-senha" aria-live="polite">
+  @for (item of itens(); track item.texto) {
+    <li class="requisitos-senha__item" [class.requisitos-senha__item--ok]="item.atendido">
+      @if (item.atendido) {
+        <lucide-icon [img]="iconeOk" [size]="14" aria-hidden="true" />
+      } @else {
+        <lucide-icon [img]="iconeFalta" [size]="14" aria-hidden="true" />
+      }
+      <span>{{ item.texto }}</span>
+    </li>
+  }
+</ul>

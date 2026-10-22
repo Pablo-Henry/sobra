@@ -1,0 +1,22 @@
+/* Lista de regras da senha: cada item muda de cor e ícone ao ser atendido. */
+.requisitos-senha {
+  list-style: none;
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+.requisitos-senha__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  transition: color .2s ease;
+}
+
+.requisitos-senha__item--ok {
+  color: var(--cor-primaria);
+}

@@ -1,0 +1,15 @@
+<div class="toggle-segmentado" role="tablist">
+  <span #indicador class="toggle-segmentado__indicador" aria-hidden="true"></span>
+  @for (opcao of opcoes(); track opcao.valor) {
+    <button
+      #botao
+      type="button"
+      role="tab"
+      class="toggle-segmentado__opcao"
+      [attr.aria-selected]="opcao.valor === valor()"
+      (click)="selecionar(opcao.valor)"
+    >
+      {{ opcao.rotulo }}
+    </button>
+  }
+</div>

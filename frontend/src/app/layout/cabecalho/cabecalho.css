@@ -1,0 +1,41 @@
+/* Cabeçalho mobile: logo à esquerda, alternador de tema à direita. Some a partir de lg. */
+.casca-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding-inline: var(--espaco-4);
+  background: color-mix(in srgb, var(--cor-superficie) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.casca-cabecalho__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.casca-cabecalho__ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  flex-shrink: 0;
+}
+
+.casca-cabecalho__nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--cor-texto);
+}
+
+@media (min-width: 992px) {
+  .casca-cabecalho {
+    display: none;
+  }
+}

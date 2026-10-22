@@ -1,0 +1,18 @@
+<div class="anel-progresso" role="img" [attr.aria-label]="rotulo() + ': ' + percentual() + ' por cento'">
+  <svg viewBox="0 0 120 120" class="anel-progresso__svg" aria-hidden="true">
+    <circle class="anel-progresso__trilho" cx="60" cy="60" [attr.r]="raio" />
+    <circle
+      #arco
+      class="anel-progresso__arco"
+      cx="60"
+      cy="60"
+      [attr.r]="raio"
+      [attr.stroke-dasharray]="circunferencia"
+      [attr.stroke-dashoffset]="circunferencia"
+    />
+  </svg>
+  <div class="anel-progresso__centro">
+    <span #numero class="anel-progresso__numero">0%</span>
+    <span class="anel-progresso__rotulo">{{ rotulo() }}</span>
+  </div>
+</div>

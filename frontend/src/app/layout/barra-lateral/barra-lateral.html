@@ -1,0 +1,23 @@
+<aside class="barra-lateral">
+  <div class="barra-lateral__logo">
+    <span class="barra-lateral__ponto" aria-hidden="true"></span>
+    <span class="barra-lateral__nome">Sobra</span>
+  </div>
+
+  <nav class="barra-lateral__navegacao" aria-label="Navegação principal">
+    @for (item of itens; track item.rota) {
+      <a class="barra-lateral__link" [routerLink]="item.rota" routerLinkActive="ativo">
+        <lucide-icon [img]="item.icone" [size]="20" aria-hidden="true" />
+        <span>{{ item.rotulo }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="barra-lateral__rodape">
+    <app-alternador-tema />
+    <button type="button" id="botao-sair" class="barra-lateral__sair" (click)="sair()">
+      <lucide-icon [img]="iconeSair" [size]="18" aria-hidden="true" />
+      <span>Sair</span>
+    </button>
+  </div>
+</aside>

@@ -1,0 +1,33 @@
+/* Seletor de mês/ano: setas e o rótulo do período no centro. */
+.seletor-mes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.seletor-mes__botao {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.seletor-mes__botao:hover {
+  background: var(--cor-superficie-suave);
+  transform: translateY(-1px);
+}
+
+.seletor-mes__rotulo {
+  min-width: 180px;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--cor-texto);
+  margin: 0;
+}
