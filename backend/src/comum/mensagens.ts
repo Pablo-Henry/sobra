@@ -46,4 +46,5 @@ export const MENSAGENS_CAMPO = {
   mes: 'Informe um mês entre 1 e 12.',
   ano: 'Informe um ano válido, a partir de 2000.',
   pagina: 'Informe uma página válida, a partir de 1.',
+  quantidadeAnos: 'Informe uma quantidade válida, de 1 a 5.',
 };

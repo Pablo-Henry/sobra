@@ -1,0 +1,145 @@
+import { Injectable } from '@nestjs/common';
+import { mapearCategoria } from '../categorias/categoria.mapeador';
+import { ExcecaoApi } from '../comum/excecao-api';
+import { MENSAGENS_CAMPO } from '../comum/mensagens';
+import { intervaloDoAno, intervaloDoMes } from '../comum/utilitarios/datas';
+import { TipoLancamento } from '../generated/prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  agruparPorMes,
+  calcularPercentualGuardado,
+  calcularValorSugerido,
+  definirSituacaoSobra,
+} from './calculos-resumo';
+
+@Injectable()
+export class ResumosService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // RN06/9.2: ano precisa estar entre 2000 e o ano atual + 1
+  private validarAno(ano: number) {
+    const anoMaximo = new Date().getUTCFullYear() + 1;
+    if (ano > anoMaximo) {
+      throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [{ campo: 'ano', mensagem: MENSAGENS_CAMPO.ano }]);
+    }
+  }
+
+  async mensal(usuarioId: string, mes: number, ano: number) {
+    this.validarAno(ano);
+    const intervalo = intervaloDoMes(mes, ano);
+    const usuario = await this.prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId } });
+    const somas = await this.prisma.lancamento.groupBy({
+      by: ['tipo'],
+      where: { usuarioId, data: { gte: intervalo.inicio, lt: intervalo.fim } },
+      _sum: { valorEmCentavos: true },
+    });
+
+    let totalEntradas = 0;
+    let totalSaidas = 0;
+    for (const soma of somas) {
+      const valor = soma._sum.valorEmCentavos || 0;
+      if (soma.tipo === 'ENTRADA') {
+        totalEntradas = valor;
+      } else {
+        totalSaidas = valor;
+      }
+    }
+
+    const sobra = totalEntradas - totalSaidas;
+    const valorSugerido = calcularValorSugerido(usuario.salarioEmCentavos);
+    return {
+      mes,
+      ano,
+      totalEntradas,
+      totalSaidas,
+      sobra,
+      salario: usuario.salarioEmCentavos,
+      valorSugerido,
+      percentualGuardado: calcularPercentualGuardado(sobra, usuario.salarioEmCentavos),
+      situacao: definirSituacaoSobra(sobra, valorSugerido),
+    };
+  }
+
+  // RN06: sempre os 12 meses, meses sem lançamento vêm com 0
+  async anual(usuarioId: string, ano: number) {
+    this.validarAno(ano);
+    const intervalo = intervaloDoAno(ano);
+    const lancamentos = await this.prisma.lancamento.findMany({
+      where: { usuarioId, data: { gte: intervalo.inicio, lt: intervalo.fim } },
+      select: { tipo: true, valorEmCentavos: true, data: true },
+    });
+    const meses = agruparPorMes(lancamentos);
+
+    const total = { entradas: 0, saidas: 0, sobra: 0 };
+    for (const mes of meses) {
+      total.entradas = total.entradas + mes.entradas;
+      total.saidas = total.saidas + mes.saidas;
+    }
+    total.sobra = total.entradas - total.saidas;
+
+    return { ano, meses, total };
+  }
+
+  // Totais dos últimos N anos, terminando no ano atual, em ordem crescente
+  async comparativoAnos(usuarioId: string, quantidade: number) {
+    const anoAtual = new Date().getUTCFullYear();
+    const resultado = [];
+    for (let ano = anoAtual - quantidade + 1; ano <= anoAtual; ano++) {
+      const resumo = await this.anual(usuarioId, ano);
+      resultado.push({ ano, ...resumo.total });
+    }
+    return resultado;
+  }
+
+  // Só categorias com valor > 0, do maior para o menor (RN01)
+  async porCategoria(usuarioId: string, mes: number, ano: number, tipo: TipoLancamento) {
+    this.validarAno(ano);
+    const intervalo = intervaloDoMes(mes, ano);
+    const somas = await this.prisma.lancamento.groupBy({
+      by: ['categoriaId'],
+      where: { usuarioId, tipo, data: { gte: intervalo.inicio, lt: intervalo.fim } },
+      _sum: { valorEmCentavos: true },
+      orderBy: { _sum: { valorEmCentavos: 'desc' } },
+    });
+
+    const categorias = await this.prisma.categoria.findMany({
+      where: { id: { in: somas.map((soma) => soma.categoriaId) } },
+    });
+
+    const resultado = [];
+    for (const soma of somas) {
+      const total = soma._sum.valorEmCentavos || 0;
+      if (total <= 0) {
+        continue;
+      }
+      const categoria = categorias.find((item) => item.id === soma.categoriaId);
+      if (categoria) {
+        resultado.push({ categoria: mapearCategoria(categoria), totalEmCentavos: total });
+      }
+    }
+    return resultado;
+  }
+
+  // Sobra de cada mês desde "inicio" até o mês de "hoje", incluindo os dois (usado na Tarefa 10 - meta)
+  async sobrasMensaisDesde(usuarioId: string, inicio: Date, hoje: Date): Promise<number[]> {
+    const primeiroDia = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth(), 1));
+    const fim = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 1));
+    const lancamentos = await this.prisma.lancamento.findMany({
+      where: { usuarioId, data: { gte: primeiroDia, lt: fim } },
+      select: { tipo: true, valorEmCentavos: true, data: true },
+    });
+
+    const sobrasPorChave = new Map<string, number>();
+    for (const lancamento of lancamentos) {
+      const chave = `${lancamento.data.getUTCFullYear()}-${lancamento.data.getUTCMonth()}`;
+      let atual = sobrasPorChave.get(chave) || 0;
+      if (lancamento.tipo === 'ENTRADA') {
+        atual = atual + lancamento.valorEmCentavos;
+      } else {
+        atual = atual - lancamento.valorEmCentavos;
+      }
+      sobrasPorChave.set(chave, atual);
+    }
+    return Array.from(sobrasPorChave.values());
+  }
+}
