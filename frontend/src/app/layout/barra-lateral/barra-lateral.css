@@ -19,8 +19,9 @@
   }
 }
 
-/* No escuro, marinho sobre marinho perde contraste: troca para a superfície suave com borda. */
-[data-bs-theme="dark"] .barra-lateral {
+/* No escuro, marinho sobre marinho perde contraste: troca para a superfície suave com borda.
+   Usa :host-context porque data-bs-theme fica no <html>, fora deste componente. */
+:host-context([data-bs-theme="dark"]) .barra-lateral {
   background: var(--cor-superficie-suave);
   border-right-color: var(--cor-borda);
 }
@@ -48,7 +49,7 @@
   color: #f5fbf8;
 }
 
-[data-bs-theme="dark"] .barra-lateral__nome {
+:host-context([data-bs-theme="dark"]) .barra-lateral__nome {
   color: var(--cor-texto);
 }
 
@@ -70,7 +71,7 @@
   transition: background-color .2s ease, color .2s ease;
 }
 
-[data-bs-theme="dark"] .barra-lateral__link {
+:host-context([data-bs-theme="dark"]) .barra-lateral__link {
   color: var(--cor-texto-suave);
 }
 
@@ -79,7 +80,7 @@
   color: #f5fbf8;
 }
 
-[data-bs-theme="dark"] .barra-lateral__link:hover {
+:host-context([data-bs-theme="dark"]) .barra-lateral__link:hover {
   background: var(--cor-superficie);
   color: var(--cor-texto);
 }
@@ -89,7 +90,7 @@
   color: #041119;
 }
 
-[data-bs-theme="dark"] .barra-lateral__link.ativo {
+:host-context([data-bs-theme="dark"]) .barra-lateral__link.ativo {
   color: #041119;
 }
 
@@ -102,7 +103,7 @@
   border-top: 1px solid rgba(245, 251, 248, .12);
 }
 
-[data-bs-theme="dark"] .barra-lateral__rodape {
+:host-context([data-bs-theme="dark"]) .barra-lateral__rodape {
   border-top-color: var(--cor-borda);
 }
 
@@ -120,7 +121,7 @@
   transition: background-color .2s ease, color .2s ease;
 }
 
-[data-bs-theme="dark"] .barra-lateral__sair {
+:host-context([data-bs-theme="dark"]) .barra-lateral__sair {
   color: var(--cor-texto-suave);
 }
 

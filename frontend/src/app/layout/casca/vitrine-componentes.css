@@ -1,0 +1,41 @@
+/* Estilo só da vitrine temporária. Sem relação com o design real das telas futuras. */
+.vitrine-componentes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-7);
+  max-width: 960px;
+}
+
+.vitrine-componentes__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.vitrine-componentes__grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .vitrine-componentes__grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.vitrine-componentes__linha {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--espaco-6);
+}
+
+.vitrine-componentes__legenda {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  margin: 0;
+}
+
+.vitrine-componentes__campo {
+  max-width: 360px;
+}

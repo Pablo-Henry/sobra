@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { CampoErro } from './campo-erro';
@@ -41,8 +40,6 @@ describe('CampoErro', () => {
     fixture.detectChanges();
 
     controle.setValue('Ana');
-    // Fora de um evento do DOM, o Angular (zoneless) não percebe sozinho a mudança no FormControl.
-    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, effect, input, signal } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { CircleAlert, LucideAngularModule } from 'lucide-angular';
 
@@ -17,7 +17,23 @@ export class CampoErro {
 
   protected readonly iconeErro = CircleAlert;
 
+  // O app roda sem zone.js: marcar o campo como tocado não avisa o Angular sozinho.
+  // Esse contador força a tela a reler o estado do controle a cada evento dele.
+  private readonly versao = signal(0);
+
+  constructor() {
+    effect((aoLimpar) => {
+      const controle = this.controle();
+      if (!controle) {
+        return;
+      }
+      const inscricao = controle.events.subscribe(() => this.versao.update((valor) => valor + 1));
+      aoLimpar(() => inscricao.unsubscribe());
+    });
+  }
+
   protected estaInvalido(): boolean {
+    this.versao();
     const controle = this.controle();
     if (!controle) {
       return false;
@@ -26,6 +42,7 @@ export class CampoErro {
   }
 
   protected primeiraMensagem(): string {
+    this.versao();
     const controle = this.controle();
     if (!controle) {
       return '';
