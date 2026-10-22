@@ -154,6 +154,16 @@
   gap: var(--espaco-3);
 }
 
+/* Fade de 0,2s ao trocar o toggle Entradas/Saídas (a lista antiga esmaece até a nova chegar). */
+.painel__lista-fade {
+  opacity: 1;
+  transition: opacity .2s ease;
+}
+
+.painel__lista-fade--oculta {
+  opacity: 0;
+}
+
 .painel__lancamentos-cabecalho {
   display: flex;
   align-items: center;

@@ -1,10 +1,11 @@
 import { Component, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NgxMaskDirective } from 'ngx-mask';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { MetasService } from '../../../nucleo/servicos/metas.service';
 import { ConfirmacaoService, OpcoesConfirmacao } from '../../../nucleo/servicos/confirmacao.service';
-import { Meta } from '../../../nucleo/modelos';
+import { ErroApi, Meta } from '../../../nucleo/modelos';
 import { MENSAGENS } from '../../../nucleo/mensagens';
 import { formatarBrl, reaisParaCentavos } from '../../../compartilhado/utilitarios/dinheiro';
 import { textoLivreValidador } from '../../../compartilhado/validadores/texto-livre.validador';
@@ -38,6 +39,7 @@ export class FormularioMeta {
   protected readonly mensagensValorAlvo = {
     required: MENSAGENS.campos.obrigatorio,
     min: MENSAGENS.campos.valor,
+    max: MENSAGENS.campos.valor,
   };
   protected readonly mensagensPrazo = {
     prazoMeta: MENSAGENS.campos.prazoMeta,
@@ -45,7 +47,9 @@ export class FormularioMeta {
 
   protected readonly formulario = new FormGroup({
     nome: new FormControl('', { nonNullable: true, validators: [Validators.required, textoLivreValidador(2, 60)] }),
-    valorAlvo: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0.01)] }),
+    valorAlvo: new FormControl<number | null>(null, {
+      validators: [Validators.required, Validators.min(0.01), Validators.max(10000000)],
+    }),
     prazo: new FormControl<string | null>(null, { validators: [prazoMetaValidador] }),
   });
 
@@ -90,7 +94,6 @@ export class FormularioMeta {
       titulo: 'Descartar alterações?',
       mensagem: 'As informações que você preencheu serão perdidas.',
       textoBotao: 'Descartar',
-      destrutiva: true,
     });
     if (confirmado) {
       this.aberto.set(false);
@@ -146,11 +149,34 @@ export class FormularioMeta {
         this.aberto.set(false);
         this.salvo.emit(meta);
       },
-      error: () => {
+      error: (erro: HttpErrorResponse) => {
         this.enviando.set(false);
+        this.aplicarErrosDaApi(erro);
         this.elementoDialogo().nativeElement.showModal();
       },
     });
+  }
+
+  // Mesmo padrão usado em Cadastro: transforma erro.error.erros[] em erro de campo, para o
+  // <app-campo-erro> destacar o campo certo.
+  private aplicarErrosDaApi(erro: HttpErrorResponse): void {
+    const corpo = erro.error as ErroApi | undefined;
+    if (!corpo?.erros) {
+      return;
+    }
+    const mapaCampos: Record<string, AbstractControl> = {
+      nome: this.formulario.controls.nome,
+      valorAlvoEmCentavos: this.formulario.controls.valorAlvo,
+      prazo: this.formulario.controls.prazo,
+    };
+    for (const itemErro of corpo.erros) {
+      const controle = mapaCampos[itemErro.campo];
+      if (!controle) {
+        continue;
+      }
+      controle.setErrors({ ...controle.errors, api: itemErro.mensagem });
+      controle.markAsTouched();
+    }
   }
 
   private formatarData(data: string): string {

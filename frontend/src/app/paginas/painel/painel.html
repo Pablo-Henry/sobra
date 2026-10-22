@@ -132,19 +132,21 @@
         (mudou)="aoMudarToggle($event)"
       />
     </div>
-    <app-lista-lancamentos
-      [itens]="pagina()?.itens ?? []"
-      [estado]="estadoLista()"
-      [tipo]="tipoVisivel()"
-      [rotuloMes]="rotuloMesMinusculo()"
-      [podeCarregarMais]="!!pagina() && pagina()!.pagina < pagina()!.totalPaginas"
-      [carregandoMais]="carregandoMais()"
-      (editar)="editarLancamento($event)"
-      (excluir)="excluirLancamento($event)"
-      (carregarMais)="carregarMaisLancamentos()"
-      (tentarNovamente)="tentarNovamenteLista()"
-      (registrarPrimeiro)="abrirNovoLancamento()"
-    />
+    <div class="painel__lista-fade" [class.painel__lista-fade--oculta]="estadoLista() === 'carregando'">
+      <app-lista-lancamentos
+        [itens]="pagina()?.itens ?? []"
+        [estado]="estadoLista()"
+        [tipo]="tipoVisivel()"
+        [rotuloMes]="rotuloMesMinusculo()"
+        [podeCarregarMais]="!!pagina() && pagina()!.pagina < pagina()!.totalPaginas"
+        [carregandoMais]="carregandoMais()"
+        (editar)="editarLancamento($event)"
+        (excluir)="excluirLancamento($event)"
+        (carregarMais)="carregarMaisLancamentos()"
+        (tentarNovamente)="tentarNovamenteLista()"
+        (registrarPrimeiro)="abrirNovoLancamento()"
+      />
+    </div>
   </section>
 </div>
 

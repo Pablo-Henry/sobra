@@ -1,12 +1,13 @@
 import { Component, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { NgxMaskDirective } from 'ngx-mask';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { CategoriasService } from '../../../nucleo/servicos/categorias.service';
 import { LancamentosService } from '../../../nucleo/servicos/lancamentos.service';
 import { ConfirmacaoService, OpcoesConfirmacao } from '../../../nucleo/servicos/confirmacao.service';
-import { Categoria, CriarLancamentoDto, Lancamento, TipoLancamento } from '../../../nucleo/modelos';
+import { Categoria, CriarLancamentoDto, ErroApi, Lancamento, TipoLancamento } from '../../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../../nucleo/mensagens';
 import { centavosParaReais, formatarBrl, reaisParaCentavos } from '../../../compartilhado/utilitarios/dinheiro';
 import { textoLivreValidador } from '../../../compartilhado/validadores/texto-livre.validador';
@@ -48,6 +49,7 @@ export class FormularioLancamento {
   protected readonly mensagensValor = {
     required: MENSAGENS.campos.obrigatorio,
     min: MENSAGENS.campos.valor,
+    max: MENSAGENS.campos.valor,
   };
   protected readonly mensagensData = {
     required: MENSAGENS.campos.obrigatorio,
@@ -60,7 +62,9 @@ export class FormularioLancamento {
   protected readonly formulario = new FormGroup({
     tipo: new FormControl<TipoLancamento>('SAIDA', { nonNullable: true, validators: [Validators.required] }),
     descricao: new FormControl('', { nonNullable: true, validators: [Validators.required, textoLivreValidador(2, 100)] }),
-    valor: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0.01)] }),
+    valor: new FormControl<number | null>(null, {
+      validators: [Validators.required, Validators.min(0.01), Validators.max(10000000)],
+    }),
     data: new FormControl('', { nonNullable: true, validators: [Validators.required, dataLancamentoValidador] }),
     categoriaId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
@@ -127,7 +131,6 @@ export class FormularioLancamento {
       titulo: 'Descartar alterações?',
       mensagem: 'As informações que você preencheu serão perdidas.',
       textoBotao: 'Descartar',
-      destrutiva: true,
     });
     if (confirmado) {
       this.aberto.set(false);
@@ -191,12 +194,37 @@ export class FormularioLancamento {
         this.aberto.set(false);
         this.salvo.emit({ lancamento, criado: !lancamentoAtual });
       },
-      error: () => {
+      error: (erro: HttpErrorResponse) => {
         this.enviando.set(false);
+        this.aplicarErrosDaApi(erro);
         // A confirmação já fechou o <dialog>; se a API falhar, reabre para a pessoa tentar de novo.
         this.elementoDialogo().nativeElement.showModal();
       },
     });
+  }
+
+  // Mesmo padrão usado em Cadastro: transforma erro.error.erros[] em erro de campo, para o
+  // <app-campo-erro> destacar o campo certo (ex: categoria de outro tipo numa condição de corrida).
+  private aplicarErrosDaApi(erro: HttpErrorResponse): void {
+    const corpo = erro.error as ErroApi | undefined;
+    if (!corpo?.erros) {
+      return;
+    }
+    const mapaCampos: Record<string, AbstractControl> = {
+      tipo: this.formulario.controls.tipo,
+      descricao: this.formulario.controls.descricao,
+      valorEmCentavos: this.formulario.controls.valor,
+      data: this.formulario.controls.data,
+      categoriaId: this.formulario.controls.categoriaId,
+    };
+    for (const itemErro of corpo.erros) {
+      const controle = mapaCampos[itemErro.campo];
+      if (!controle) {
+        continue;
+      }
+      controle.setErrors({ ...controle.errors, api: itemErro.mensagem });
+      controle.markAsTouched();
+    }
   }
 
   private montarDados(): CriarLancamentoDto {

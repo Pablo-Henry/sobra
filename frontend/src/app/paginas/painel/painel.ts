@@ -10,6 +10,8 @@ import { NotificacaoService } from '../../nucleo/servicos/notificacao.service';
 import { Lancamento, Meta, PaginaLancamentos, ResumoMensal, TipoLancamento } from '../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 import { formatarBrl } from '../../compartilhado/utilitarios/dinheiro';
+import { calcularClasseBarraGuarde30, calcularPercentualGuarde30, calcularTextoAlertaSobra } from '../../compartilhado/utilitarios/guarde-30';
+import { houveMetaAtingidaAgora } from '../../compartilhado/utilitarios/meta-atingida';
 import { MoedaBrlPipe } from '../../compartilhado/pipes/moeda-brl.pipe';
 import { CartaoResumo } from '../../compartilhado/componentes/cartao-resumo/cartao-resumo';
 import { AnelProgresso } from '../../compartilhado/componentes/anel-progresso/anel-progresso';
@@ -89,51 +91,11 @@ export class Painel implements OnDestroy {
 
   protected readonly rotuloMesMinusculo = computed(() => NOMES_MESES_MINUSCULOS[this.mesSelecionado() - 1]);
 
-  // Percentual da barra "Guarde 30%": sobra ÷ valorSugerido, limitado entre 0 e 100.
-  protected readonly percentualGuarde30 = computed(() => {
-    const resumoAtual = this.resumo();
-    if (!resumoAtual || resumoAtual.valorSugerido <= 0) {
-      return 0;
-    }
-    const percentual = (resumoAtual.sobra / resumoAtual.valorSugerido) * 100;
-    if (percentual < 0) {
-      return 0;
-    }
-    if (percentual > 100) {
-      return 100;
-    }
-    return percentual;
-  });
-
-  protected readonly classeBarraGuarde30 = computed(() => {
-    const resumoAtual = this.resumo();
-    if (!resumoAtual) {
-      return '';
-    }
-    if (resumoAtual.situacao === 'NEGATIVA') {
-      return 'barra-progresso--perigo';
-    }
-    if (resumoAtual.situacao === 'ABAIXO_DA_META') {
-      return 'barra-progresso--alerta';
-    }
-    return '';
-  });
-
-  // Alertas informativos da §10.4: só aparecem quando a sobra está negativa ou abaixo da meta.
-  protected readonly textoAlertaSobra = computed(() => {
-    const resumoAtual = this.resumo();
-    if (!resumoAtual) {
-      return '';
-    }
-    if (resumoAtual.situacao === 'NEGATIVA') {
-      return formatarMensagem(MENSAGENS.alertas.sobraNegativa, { valor: formatarBrl(Math.abs(resumoAtual.sobra)) });
-    }
-    if (resumoAtual.situacao === 'ABAIXO_DA_META') {
-      const falta = resumoAtual.valorSugerido - resumoAtual.sobra;
-      return formatarMensagem(MENSAGENS.alertas.sobraAbaixoDaMeta, { valor: formatarBrl(falta) });
-    }
-    return '';
-  });
+  // A matemática de RN03/RN04/§10.4 mora em compartilhado/utilitarios/guarde-30.ts (funções
+  // puras, testadas em guarde-30.spec.ts) — aqui só plugamos o resumo atual nelas.
+  protected readonly percentualGuarde30 = computed(() => calcularPercentualGuarde30(this.resumo()));
+  protected readonly classeBarraGuarde30 = computed(() => calcularClasseBarraGuarde30(this.resumo()));
+  protected readonly textoAlertaSobra = computed(() => calcularTextoAlertaSobra(this.resumo()));
 
   private contextoAnimacao?: gsap.Context;
 
@@ -321,7 +283,7 @@ export class Painel implements OnDestroy {
       return;
     }
     this.estadoMeta.set('pronto');
-    if (meta.atingida && !this.ultimaMetaAtingida) {
+    if (houveMetaAtingidaAgora(this.ultimaMetaAtingida, meta)) {
       this.notificacao.sucesso(formatarMensagem(MENSAGENS.sucesso.metaAtingida, { nome: meta.nome }));
       this.animarMetaAtingida();
     }
@@ -338,7 +300,10 @@ export class Painel implements OnDestroy {
       next: (resposta) => {
         if (acumular) {
           const paginaAnterior = this.pagina();
-          const itensAnteriores = paginaAnterior ? paginaAnterior.itens : [];
+          let itensAnteriores: Lancamento[] = [];
+          if (paginaAnterior) {
+            itensAnteriores = paginaAnterior.itens;
+          }
           this.pagina.set({ ...resposta, itens: [...itensAnteriores, ...resposta.itens] });
           this.carregandoMais.set(false);
         } else {
