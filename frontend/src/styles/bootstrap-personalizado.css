@@ -9,13 +9,14 @@
   --bs-border-radius-sm: var(--raio-input);
   --bs-border-radius-lg: var(--raio-card);
   --bs-primary: var(--cor-primaria);
-  --bs-primary-rgb: 44, 172, 92;
+  --bs-primary-rgb: var(--cor-primaria-rgb);
   --bs-danger: var(--cor-perigo);
   --bs-warning: var(--cor-alerta);
   --bs-link-color: var(--cor-primaria);
   --bs-link-hover-color: var(--cor-primaria-hover);
   --bs-font-sans-serif: var(--fonte-texto);
   --bs-body-font-family: var(--fonte-texto);
+  --bs-focus-ring-color: rgba(var(--cor-primaria-rgb), .25);
 }
 
 body { transition: background-color .3s ease, color .3s ease; }
@@ -94,6 +95,19 @@ a { text-decoration: none; }
 
 .form-control.is-invalid {
   border-color: var(--cor-perigo);
+}
+
+/* O CSS compilado do Bootstrap grava a cor do checkbox/radio marcado direto em hexadecimal.
+   Não dá para trocar isso só remapeando variável: sobrescrevemos a regra aqui. */
+.form-check-input:checked,
+.form-check-input[type=checkbox]:indeterminate {
+  background-color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+
+.form-check-input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 .25rem rgba(var(--cor-primaria-rgb), .25);
 }
 
 .form-label {

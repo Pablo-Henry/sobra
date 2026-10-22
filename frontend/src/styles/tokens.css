@@ -5,6 +5,7 @@
 [data-bs-theme="light"] {
   --cor-marinho: #041119;
   --cor-primaria: #2cac5c;
+  --cor-primaria-rgb: 44, 172, 92;
   --cor-primaria-hover: #249a51;
   --cor-primaria-suave: #d7efe0;
   --cor-fundo: #fbfcff;
@@ -37,6 +38,7 @@
 
 [data-bs-theme="dark"] {
   --cor-primaria: #34c46b;
+  --cor-primaria-rgb: 52, 196, 107;
   --cor-primaria-hover: #2cac5c;
   --cor-primaria-suave: #123826;
   --cor-fundo: #041119;
