@@ -1,0 +1,145 @@
+/* Tela de cadastro em 2 passos: mesmo cartão centralizado da tela de login. */
+.tela-cadastro {
+  min-height: 100dvh;
+  display: flex;
+  background: var(--cor-fundo);
+}
+
+.tela-cadastro__formulario {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-5);
+}
+
+.cartao-cadastro {
+  width: 100%;
+  max-width: 480px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-elevada);
+  padding: var(--espaco-7) var(--espaco-6);
+}
+
+.cartao-cadastro__cabecalho .rotulo {
+  margin-bottom: var(--espaco-2);
+}
+
+.cartao-cadastro__cabecalho h2 {
+  margin-bottom: var(--espaco-4);
+}
+
+.indicador-passos {
+  display: flex;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-6);
+}
+
+.indicador-passos__segmento {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda);
+  transition: background-color .3s ease;
+}
+
+.indicador-passos__segmento--ativo {
+  background: var(--cor-primaria);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+}
+
+.formulario__passo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha .form-control {
+  padding-right: var(--espaco-7);
+}
+
+.campo-senha__botao {
+  position: absolute;
+  top: 50%;
+  right: var(--espaco-2);
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  display: inline-flex;
+  padding: var(--espaco-2);
+  border-radius: 50%;
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.campo-senha__botao:hover {
+  color: var(--cor-texto);
+  background: var(--cor-superficie-suave);
+}
+
+.campo__ajuda {
+  margin: 6px 0 0;
+  color: var(--cor-primaria);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.botao-largo {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.formulario__acoes {
+  display: flex;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.formulario__acoes .btn {
+  flex: 1;
+}
+
+.botao-entrar__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  animation: girar-spinner .7s linear infinite;
+}
+
+@keyframes girar-spinner {
+  to { transform: rotate(360deg); }
+}
+
+.cartao-cadastro__rodape {
+  margin: var(--espaco-6) 0 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+}
+
+.cartao-cadastro__rodape a {
+  color: var(--cor-primaria);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-entrar__spinner {
+    animation: none;
+  }
+}

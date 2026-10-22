@@ -47,6 +47,10 @@ export class CampoErro {
     if (!controle) {
       return '';
     }
+    // Erro vindo da API é dinâmico: o texto já chega pronto no próprio erro, não no mapa estático.
+    if (controle.hasError('api')) {
+      return String(controle.getError('api'));
+    }
     const mensagens = this.mensagens();
     for (const chave of Object.keys(mensagens)) {
       if (controle.hasError(chave)) {

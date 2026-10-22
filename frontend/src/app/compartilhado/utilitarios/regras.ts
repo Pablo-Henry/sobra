@@ -3,6 +3,7 @@
 
 export const REGEX_NOME = /^[A-Za-zÀ-ÖØ-öø-ÿ ]{3,100}$/;
 export const REGEX_SENHA = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s])\S{8,16}$/;
+export const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function calcularDigitoVerificador(base: string, pesoInicial: number): number {
   let soma = 0;

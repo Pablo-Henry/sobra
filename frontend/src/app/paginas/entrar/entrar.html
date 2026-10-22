@@ -1,0 +1,84 @@
+<main class="tela-entrar">
+  <section class="painel-marca" aria-hidden="true">
+    <div class="painel-marca__logo">
+      <span class="painel-marca__ponto"></span>
+      <span>Sobra</span>
+    </div>
+
+    <h1 class="painel-marca__slogan">Saiba quanto sobra.<br />Guarde o que importa.</h1>
+    <p class="painel-marca__descricao">
+      Acompanhe entradas, saídas e o quanto vale a pena guardar todo mês, em um só lugar.
+    </p>
+
+    <div class="painel-marca__barras">
+      @for (indice of [1, 2, 3, 4, 5, 6, 7]; track indice) {
+        <div #barraMarca class="painel-marca__barra" [class]="'painel-marca__barra--' + indice"></div>
+      }
+    </div>
+  </section>
+
+  <section class="tela-entrar__formulario">
+    <div class="cartao-entrar">
+      <header class="cartao-entrar__cabecalho">
+        <h2>Bem-vindo(a) de volta</h2>
+        <p>Entre com sua conta para continuar guardando o que importa.</p>
+      </header>
+
+      <form id="formulario-entrar" class="formulario" [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+        <div class="campo">
+          <label class="form-label" for="campo-email">E-mail</label>
+          <input
+            id="campo-email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            autocomplete="email"
+            [attr.aria-describedby]="'campo-email-erro'"
+          />
+          <app-campo-erro [controle]="formulario.controls.email" [mensagens]="mensagensEmail" idCampo="campo-email" />
+        </div>
+
+        <div class="campo">
+          <label class="form-label" for="campo-senha">Senha</label>
+          <div class="campo-senha">
+            <input
+              id="campo-senha"
+              [type]="senhaVisivel() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="senha"
+              autocomplete="current-password"
+              [attr.aria-describedby]="'campo-senha-erro'"
+            />
+            <button
+              id="botao-mostrar-senha"
+              type="button"
+              class="campo-senha__botao"
+              [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+              (click)="alternarSenhaVisivel()"
+            >
+              @if (senhaVisivel()) {
+                <lucide-icon [img]="iconeOcultar" [size]="18" aria-hidden="true" />
+              } @else {
+                <lucide-icon [img]="iconeMostrar" [size]="18" aria-hidden="true" />
+              }
+            </button>
+          </div>
+          <app-campo-erro [controle]="formulario.controls.senha" [mensagens]="mensagensSenha" idCampo="campo-senha" />
+        </div>
+
+        <button id="botao-entrar" type="submit" class="btn btn-primario botao-entrar" [disabled]="enviando()">
+          @if (enviando()) {
+            <span class="botao-entrar__spinner" aria-hidden="true"></span>
+            <span>Entrando...</span>
+          } @else {
+            <span>Entrar</span>
+          }
+        </button>
+      </form>
+
+      <p class="cartao-entrar__rodape">
+        Ainda não tem conta? <a routerLink="/cadastro">Cadastre-se</a>
+      </p>
+    </div>
+  </section>
+</main>

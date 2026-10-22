@@ -1,0 +1,217 @@
+<main class="tela-cadastro">
+  <section class="tela-cadastro__formulario">
+    <div class="cartao-cadastro">
+      <header class="cartao-cadastro__cabecalho">
+        <p class="rotulo">
+          @if (passoAtual() === 1) {
+            Passo 1 de 2 · Seus dados
+          } @else {
+            Passo 2 de 2 · Contato e renda
+          }
+        </p>
+        <h2>Crie sua conta</h2>
+
+        <div class="indicador-passos" role="presentation">
+          <span class="indicador-passos__segmento indicador-passos__segmento--ativo"></span>
+          <span class="indicador-passos__segmento" [class.indicador-passos__segmento--ativo]="passoAtual() === 2"></span>
+        </div>
+      </header>
+
+      <form
+        id="formulario-cadastro"
+        class="formulario"
+        [formGroup]="formulario"
+        (ngSubmit)="aoSubmeter()"
+        novalidate
+      >
+        <div formGroupName="dadosPessoais" class="formulario__passo" [hidden]="passoAtual() !== 1">
+          <div class="campo">
+            <label class="form-label" for="campo-nome">Nome completo</label>
+            <input
+              id="campo-nome"
+              type="text"
+              class="form-control"
+              formControlName="nome"
+              autocomplete="name"
+              aria-describedby="campo-nome-erro"
+            />
+            <app-campo-erro [controle]="formulario.controls.dadosPessoais.controls.nome" [mensagens]="mensagensNome" idCampo="campo-nome" />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-data-nascimento">Data de nascimento</label>
+            <input
+              id="campo-data-nascimento"
+              type="date"
+              class="form-control"
+              formControlName="dataNascimento"
+              autocomplete="bday"
+              aria-describedby="campo-data-nascimento-erro"
+            />
+            <app-campo-erro
+              [controle]="formulario.controls.dadosPessoais.controls.dataNascimento"
+              [mensagens]="mensagensDataNascimento"
+              idCampo="campo-data-nascimento"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-email-cadastro">E-mail</label>
+            <input
+              id="campo-email-cadastro"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              autocomplete="email"
+              aria-describedby="campo-email-cadastro-erro"
+            />
+            <app-campo-erro
+              [controle]="formulario.controls.dadosPessoais.controls.email"
+              [mensagens]="mensagensEmail"
+              idCampo="campo-email-cadastro"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-senha-cadastro">Senha</label>
+            <div class="campo-senha">
+              <input
+                id="campo-senha-cadastro"
+                [type]="senhaVisivel() ? 'text' : 'password'"
+                class="form-control"
+                formControlName="senha"
+                autocomplete="new-password"
+                aria-describedby="campo-senha-cadastro-erro"
+              />
+              <button
+                type="button"
+                class="campo-senha__botao"
+                [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                (click)="alternarSenhaVisivel()"
+              >
+                @if (senhaVisivel()) {
+                  <lucide-icon [img]="iconeOcultar" [size]="18" aria-hidden="true" />
+                } @else {
+                  <lucide-icon [img]="iconeMostrar" [size]="18" aria-hidden="true" />
+                }
+              </button>
+            </div>
+            <app-requisitos-senha [senha]="formulario.controls.dadosPessoais.controls.senha.value" />
+            <app-campo-erro
+              [controle]="formulario.controls.dadosPessoais.controls.senha"
+              [mensagens]="mensagensSenha"
+              idCampo="campo-senha-cadastro"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-confirmacao-senha">Confirme a senha</label>
+            <div class="campo-senha">
+              <input
+                id="campo-confirmacao-senha"
+                [type]="confirmacaoVisivel() ? 'text' : 'password'"
+                class="form-control"
+                formControlName="confirmacaoSenha"
+                autocomplete="new-password"
+                aria-describedby="campo-confirmacao-senha-erro"
+              />
+              <button
+                type="button"
+                class="campo-senha__botao"
+                [attr.aria-label]="confirmacaoVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                (click)="alternarConfirmacaoVisivel()"
+              >
+                @if (confirmacaoVisivel()) {
+                  <lucide-icon [img]="iconeOcultar" [size]="18" aria-hidden="true" />
+                } @else {
+                  <lucide-icon [img]="iconeMostrar" [size]="18" aria-hidden="true" />
+                }
+              </button>
+            </div>
+            <app-campo-erro
+              [controle]="formulario.controls.dadosPessoais.controls.confirmacaoSenha"
+              [mensagens]="mensagensConfirmacaoSenha"
+              idCampo="campo-confirmacao-senha"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primario botao-largo">Continuar</button>
+        </div>
+
+        <div formGroupName="contatoRenda" class="formulario__passo" [hidden]="passoAtual() !== 2">
+          <div class="campo">
+            <label class="form-label" for="campo-telefone">Telefone</label>
+            <input
+              id="campo-telefone"
+              type="tel"
+              class="form-control"
+              formControlName="telefone"
+              mask="(00) 0000-0000||(00) 00000-0000"
+              inputmode="numeric"
+              autocomplete="tel"
+              aria-describedby="campo-telefone-erro"
+            />
+            <app-campo-erro
+              [controle]="formulario.controls.contatoRenda.controls.telefone"
+              [mensagens]="mensagensTelefone"
+              idCampo="campo-telefone"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-cpf">CPF</label>
+            <input
+              id="campo-cpf"
+              type="text"
+              class="form-control"
+              formControlName="cpf"
+              mask="000.000.000-00"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-describedby="campo-cpf-erro"
+            />
+            <app-campo-erro [controle]="formulario.controls.contatoRenda.controls.cpf" [mensagens]="mensagensCpf" idCampo="campo-cpf" />
+          </div>
+
+          <div class="campo">
+            <label class="form-label" for="campo-salario">Salário mensal</label>
+            <input
+              id="campo-salario"
+              type="text"
+              class="form-control"
+              formControlName="salario"
+              mask="separator.2"
+              prefix="R$ "
+              inputmode="decimal"
+              aria-describedby="campo-salario-erro campo-salario-ajuda"
+            />
+            @if (textoSugestaoGuardar()) {
+              <p id="campo-salario-ajuda" class="campo__ajuda">{{ textoSugestaoGuardar() }}</p>
+            }
+            <app-campo-erro
+              [controle]="formulario.controls.contatoRenda.controls.salario"
+              [mensagens]="mensagensSalario"
+              idCampo="campo-salario"
+            />
+          </div>
+
+          <div class="formulario__acoes">
+            <button type="button" class="btn btn-secundario" (click)="voltar()">Voltar</button>
+            <button id="botao-cadastrar" type="submit" class="btn btn-primario botao-largo" [disabled]="enviando()">
+              @if (enviando()) {
+                <span class="botao-entrar__spinner" aria-hidden="true"></span>
+                <span>Criando conta...</span>
+              } @else {
+                <span>Criar conta</span>
+              }
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p class="cartao-cadastro__rodape">
+        Já tem conta? <a routerLink="/entrar">Entrar</a>
+      </p>
+    </div>
+  </section>
+</main>
