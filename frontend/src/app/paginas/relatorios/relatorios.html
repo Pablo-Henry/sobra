@@ -5,6 +5,7 @@
         type="button"
         class="seletor-ano__botao"
         aria-label="Ano anterior"
+        [disabled]="!podeIrParaAnoAnterior()"
         (click)="irParaAnoAnterior()"
       >
         <lucide-icon [img]="iconeAnterior" [size]="20" aria-hidden="true" />
@@ -14,6 +15,7 @@
         type="button"
         class="seletor-ano__botao"
         aria-label="Próximo ano"
+        [disabled]="!podeIrParaProximoAno()"
         (click)="irParaProximoAno()"
       >
         <lucide-icon [img]="iconeProximo" [size]="20" aria-hidden="true" />

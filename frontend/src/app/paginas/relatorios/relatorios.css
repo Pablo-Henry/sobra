@@ -85,6 +85,15 @@
   background: var(--cor-superficie-suave);
 }
 
+.seletor-ano__botao:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.seletor-ano__botao:disabled:hover {
+  background: transparent;
+}
+
 .seletor-ano__valor {
   font-family: var(--fonte-titulo);
   font-weight: 600;

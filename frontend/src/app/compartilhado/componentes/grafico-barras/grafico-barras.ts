@@ -77,6 +77,11 @@ export class GraficoBarras implements AfterViewInit, OnDestroy {
     if (serie.cor === 'perigo') {
       return lerToken('--cor-perigo');
     }
+    // --cor-marinho não muda no tema escuro (fica quase igual ao fundo); usamos
+    // --cor-texto nesse tema para manter contraste suficiente (§14).
+    if (this.tema.temaAtual() === 'dark') {
+      return lerToken('--cor-texto');
+    }
     return lerToken('--cor-marinho');
   }
 

@@ -32,6 +32,9 @@ const NOMES_MESES = [
 type Periodo = 'MENSAL' | 'ANUAL';
 type EstadoBloco = 'carregando' | 'pronto' | 'vazio' | 'erro';
 
+// RN06/9.2 do back-end: o ano aceito pelas rotas /resumos/* vai de 2000 até o ano atual + 1.
+const ANO_MINIMO = 2000;
+
 // Relatórios: visão mensal (entradas x saídas do ano + saídas por categoria do mês) e
 // visão anual (fechamento de 12 meses, comparativo entre anos e saídas ano x ano anterior).
 @Component({
@@ -57,9 +60,14 @@ export class Relatorios implements OnInit {
   protected readonly nomesMesesAbreviados = NOMES_MESES_ABREVIADOS;
   protected readonly nomesMeses = NOMES_MESES;
 
+  private readonly anoMaximo = new Date().getFullYear() + 1;
+
   protected readonly anoSelecionado = signal(new Date().getFullYear());
   protected readonly periodo = signal<Periodo>('MENSAL');
   protected readonly mesCategorias = signal(new Date().getMonth() + 1);
+
+  protected readonly podeIrParaAnoAnterior = computed(() => this.anoSelecionado() > ANO_MINIMO);
+  protected readonly podeIrParaProximoAno = computed(() => this.anoSelecionado() < this.anoMaximo);
 
   private readonly valorSugerido = signal(0);
 
@@ -185,10 +193,16 @@ export class Relatorios implements OnInit {
   }
 
   protected irParaAnoAnterior(): void {
+    if (!this.podeIrParaAnoAnterior()) {
+      return;
+    }
     this.mudarAno(this.anoSelecionado() - 1);
   }
 
   protected irParaProximoAno(): void {
+    if (!this.podeIrParaProximoAno()) {
+      return;
+    }
     this.mudarAno(this.anoSelecionado() + 1);
   }
 
