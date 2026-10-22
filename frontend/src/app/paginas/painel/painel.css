@@ -125,6 +125,11 @@
   font-size: 14px;
 }
 
+/* Mensagem de incentivo: mesma estrutura do alerta, mas com a cor de sucesso do produto. */
+.painel__alerta--positivo {
+  background: color-mix(in srgb, var(--cor-primaria) 16%, transparent);
+}
+
 .painel__meta-conteudo {
   display: flex;
   flex-wrap: wrap;

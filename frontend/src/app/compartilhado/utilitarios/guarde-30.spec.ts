@@ -1,5 +1,10 @@
 import { ResumoMensal } from '../../nucleo/modelos';
-import { calcularClasseBarraGuarde30, calcularPercentualGuarde30, calcularTextoAlertaSobra } from './guarde-30';
+import {
+  calcularClasseBarraGuarde30,
+  calcularPercentualGuarde30,
+  calcularTextoAlertaSobra,
+  calcularTextoIncentivoSobra,
+} from './guarde-30';
 
 function resumo(parcial: Partial<ResumoMensal>): ResumoMensal {
   return {
@@ -59,5 +64,23 @@ describe('guarde-30', () => {
 
   it('alerta: nenhum texto quando a meta de 30% foi atingida', () => {
     expect(calcularTextoAlertaSobra(resumo({ situacao: 'META_ATINGIDA' }))).toBe('');
+  });
+
+  it('incentivo: sem resumo é vazio', () => {
+    expect(calcularTextoIncentivoSobra(null)).toBe('');
+  });
+
+  it('incentivo: vazio quando a sobra está negativa', () => {
+    expect(calcularTextoIncentivoSobra(resumo({ situacao: 'NEGATIVA' }))).toBe('');
+  });
+
+  it('incentivo: vazio quando ainda está abaixo da meta', () => {
+    expect(calcularTextoIncentivoSobra(resumo({ situacao: 'ABAIXO_DA_META' }))).toBe('');
+  });
+
+  it('incentivo: parabeniza com o valor guardado quando a meta de 30% foi atingida', () => {
+    const texto = calcularTextoIncentivoSobra(resumo({ situacao: 'META_ATINGIDA', sobra: 180000 }));
+    expect(texto).toContain('Parabéns');
+    expect(texto).toContain('1.800,00');
   });
 });

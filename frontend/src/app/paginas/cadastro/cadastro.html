@@ -183,11 +183,8 @@
               mask="separator.2"
               prefix="R$ "
               inputmode="decimal"
-              aria-describedby="campo-salario-erro campo-salario-ajuda"
+              aria-describedby="campo-salario-erro"
             />
-            @if (textoSugestaoGuardar()) {
-              <p id="campo-salario-ajuda" class="campo__ajuda">{{ textoSugestaoGuardar() }}</p>
-            }
             <app-campo-erro
               [controle]="formulario.controls.contatoRenda.controls.salario"
               [mensagens]="mensagensSalario"

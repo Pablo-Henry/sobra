@@ -77,6 +77,8 @@
       </div>
       @if (textoAlertaSobra()) {
         <p class="painel__alerta" role="status">{{ textoAlertaSobra() }}</p>
+      } @else if (textoIncentivoSobra()) {
+        <p class="painel__alerta painel__alerta--positivo" role="status">{{ textoIncentivoSobra() }}</p>
       }
     }
   </section>

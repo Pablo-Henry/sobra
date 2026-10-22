@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -10,7 +10,7 @@ import { NotificacaoService } from '../../nucleo/servicos/notificacao.service';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 import { ErroApi } from '../../nucleo/modelos';
 import { REGEX_EMAIL } from '../../compartilhado/utilitarios/regras';
-import { reaisParaCentavos, formatarBrl } from '../../compartilhado/utilitarios/dinheiro';
+import { reaisParaCentavos } from '../../compartilhado/utilitarios/dinheiro';
 import { nomeValidador } from '../../compartilhado/validadores/nome.validador';
 import { idadeValidador } from '../../compartilhado/validadores/idade.validador';
 import { senhaForteValidador } from '../../compartilhado/validadores/senha-forte.validador';
@@ -19,9 +19,6 @@ import { telefoneValidador } from '../../compartilhado/validadores/telefone.vali
 import { cpfValidador } from '../../compartilhado/validadores/cpf.validador';
 import { CampoErro } from '../../compartilhado/componentes/campo-erro/campo-erro';
 import { RequisitosSenha } from '../../compartilhado/componentes/requisitos-senha/requisitos-senha';
-
-// Texto de ajuda do salário, fora de MENSAGENS porque não é erro nem toast.
-const MODELO_SUGESTAO_GUARDAR = 'Sugerimos guardar 30%: {valor}';
 
 // Cadastro em 2 passos: dados pessoais e, depois, contato e renda.
 @Component({
@@ -101,24 +98,8 @@ export class Cadastro {
     }),
   });
 
-  // Atualizado a cada dígito do salário, para o computed da sugestão de 30%.
-  private readonly salarioDigitado = signal<number | string | null>(null);
-
-  protected readonly textoSugestaoGuardar = computed(() => {
-    const valorDigitado = Number(this.salarioDigitado());
-    if (!valorDigitado || isNaN(valorDigitado)) {
-      return '';
-    }
-    const centavos = reaisParaCentavos(valorDigitado);
-    const trintaPorCento = Math.round(centavos * 0.3);
-    return formatarMensagem(MODELO_SUGESTAO_GUARDAR, { valor: formatarBrl(trintaPorCento) });
-  });
-
   constructor(titulo: Title) {
     titulo.setTitle('Sobra · Cadastro');
-    this.formulario.controls.contatoRenda.controls.salario.valueChanges.subscribe((valor) => {
-      this.salarioDigitado.set(valor);
-    });
     this.sincronizarErroSenhasDiferentes();
     this.observarLimpezaDeErroApi(this.formulario.controls.dadosPessoais.controls.nome);
     this.observarLimpezaDeErroApi(this.formulario.controls.dadosPessoais.controls.dataNascimento);

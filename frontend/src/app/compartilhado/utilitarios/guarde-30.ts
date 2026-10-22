@@ -45,3 +45,11 @@ export function calcularTextoAlertaSobra(resumo: ResumoMensal | null): string {
   }
   return '';
 }
+
+// Mensagem de incentivo da §10.4: só aparece quando a meta de 30% já foi batida (RN04).
+export function calcularTextoIncentivoSobra(resumo: ResumoMensal | null): string {
+  if (!resumo || resumo.situacao !== 'META_ATINGIDA') {
+    return '';
+  }
+  return formatarMensagem(MENSAGENS.incentivos.metaDe30Atingida, { valor: formatarBrl(resumo.sobra) });
+}

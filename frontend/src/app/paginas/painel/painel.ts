@@ -10,7 +10,12 @@ import { NotificacaoService } from '../../nucleo/servicos/notificacao.service';
 import { Lancamento, Meta, PaginaLancamentos, ResumoMensal, TipoLancamento } from '../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 import { formatarBrl } from '../../compartilhado/utilitarios/dinheiro';
-import { calcularClasseBarraGuarde30, calcularPercentualGuarde30, calcularTextoAlertaSobra } from '../../compartilhado/utilitarios/guarde-30';
+import {
+  calcularClasseBarraGuarde30,
+  calcularPercentualGuarde30,
+  calcularTextoAlertaSobra,
+  calcularTextoIncentivoSobra,
+} from '../../compartilhado/utilitarios/guarde-30';
 import { houveMetaAtingidaAgora } from '../../compartilhado/utilitarios/meta-atingida';
 import { MoedaBrlPipe } from '../../compartilhado/pipes/moeda-brl.pipe';
 import { CartaoResumo } from '../../compartilhado/componentes/cartao-resumo/cartao-resumo';
@@ -96,6 +101,7 @@ export class Painel implements OnDestroy {
   protected readonly percentualGuarde30 = computed(() => calcularPercentualGuarde30(this.resumo()));
   protected readonly classeBarraGuarde30 = computed(() => calcularClasseBarraGuarde30(this.resumo()));
   protected readonly textoAlertaSobra = computed(() => calcularTextoAlertaSobra(this.resumo()));
+  protected readonly textoIncentivoSobra = computed(() => calcularTextoIncentivoSobra(this.resumo()));
 
   private contextoAnimacao?: gsap.Context;
 

@@ -55,6 +55,9 @@ export const MENSAGENS = {
     sobraNegativa: 'Atenção: neste mês você gastou {valor} a mais do que ganhou.',
     sobraAbaixoDaMeta: 'Faltam {valor} para você guardar os 30% deste mês.',
   },
+  incentivos: {
+    metaDe30Atingida: 'Parabéns! Você já guardou {valor} este mês — mais que os 30% sugeridos.',
+  },
 };
 
 // Troca {chave} pelo valor correspondente no texto do modelo.
