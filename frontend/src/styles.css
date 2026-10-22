@@ -1,0 +1,14 @@
+/* Ponto de entrada dos estilos globais do Sobra: tokens, tipografia e Bootstrap personalizado. */
+@import './styles/tokens.css';
+@import './styles/tipografia.css';
+@import './styles/bootstrap-personalizado.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}

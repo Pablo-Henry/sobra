@@ -1,0 +1,182 @@
+/* Liga as variáveis do Bootstrap aos tokens do Sobra. */
+/* Sem isto, o Bootstrap mostra o azul e o cinza padrão de fábrica. */
+
+:root, [data-bs-theme="light"], [data-bs-theme="dark"] {
+  --bs-body-bg: var(--cor-fundo);
+  --bs-body-color: var(--cor-texto);
+  --bs-border-color: var(--cor-borda);
+  --bs-border-radius: var(--raio-input);
+  --bs-border-radius-sm: var(--raio-input);
+  --bs-border-radius-lg: var(--raio-card);
+  --bs-primary: var(--cor-primaria);
+  --bs-primary-rgb: 44, 172, 92;
+  --bs-danger: var(--cor-perigo);
+  --bs-warning: var(--cor-alerta);
+  --bs-link-color: var(--cor-primaria);
+  --bs-link-hover-color: var(--cor-primaria-hover);
+  --bs-font-sans-serif: var(--fonte-texto);
+  --bs-body-font-family: var(--fonte-texto);
+}
+
+body { transition: background-color .3s ease, color .3s ease; }
+
+a { text-decoration: none; }
+
+::selection { background: var(--cor-primaria-suave); color: var(--cor-marinho); }
+
+/* Botões em pílula: nada de botão quadrado ou azul padrão do Bootstrap. */
+.btn {
+  border-radius: var(--raio-pilula);
+  min-height: 44px;
+  padding-inline: var(--espaco-5);
+  font-weight: 500;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.btn-primario {
+  background: var(--cor-primaria);
+  color: #fff;
+  border: 0;
+}
+
+.btn-primario:hover {
+  background: var(--cor-primaria-hover);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: var(--sombra-suave);
+}
+
+.btn-secundario {
+  background: transparent;
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-texto);
+}
+
+.btn-secundario:hover {
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+}
+
+.btn-perigo {
+  background: var(--cor-perigo);
+  color: #fff;
+  border: 0;
+}
+
+.btn:disabled,
+.btn.disabled {
+  opacity: .5;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Cartão base: fundo, borda fina e sombra suave usados em toda a tela. */
+.cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-suave);
+  padding: var(--espaco-5);
+}
+
+.form-control, .form-select {
+  min-height: 48px;
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+  border-radius: var(--raio-input);
+  color: var(--cor-texto);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--cor-primaria-suave);
+}
+
+.form-control.is-invalid {
+  border-color: var(--cor-perigo);
+}
+
+.form-label {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  color: var(--cor-texto);
+  margin-bottom: var(--espaco-2);
+}
+
+/* Anel de foco do produto inteiro, substitui o azul padrão do navegador. */
+:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+/* Badge com ponto colorido à esquerda: usado em entradas, saídas e sobra. */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 4px 12px;
+  border-radius: var(--raio-pilula);
+  border: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-entrada { color: var(--cor-primaria); }
+.badge-saida { color: var(--cor-perigo); }
+.badge-sobra-META_ATINGIDA { color: var(--cor-texto); }
+.badge-sobra-ABAIXO_DA_META { color: var(--cor-alerta); }
+.badge-sobra-NEGATIVA { color: var(--cor-perigo); }
+
+/* Toggle segmentado (Entradas | Saídas, Mensal | Anual). O indicador desliza com GSAP. */
+.toggle-segmentado {
+  display: inline-flex;
+  gap: var(--espaco-1);
+  padding: var(--espaco-1);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+}
+
+.toggle-segmentado__opcao {
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  font-weight: 500;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.toggle-segmentado__opcao[aria-selected="true"] {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Skeleton de carregamento com brilho suave, sem spinner de tela cheia. */
+.esqueleto {
+  background: linear-gradient(90deg, var(--cor-superficie-suave) 25%, var(--cor-borda) 37%, var(--cor-superficie-suave) 63%);
+  background-size: 400% 100%;
+  animation: brilho-esqueleto 1.4s ease infinite;
+  border-radius: var(--raio-input);
+}
+
+@keyframes brilho-esqueleto {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

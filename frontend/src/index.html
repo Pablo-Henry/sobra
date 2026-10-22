@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Sobra</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Sobra: saiba quanto sobra, guarde o que importa.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad:wght@400;500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // Aplica o tema certo antes do Angular carregar, para a tela não piscar clara.
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('sobra-tema'); } catch (e) {}
+      if (tema !== 'light' && tema !== 'dark') {
+        tema = 'light';
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) { tema = 'dark'; }
+      }
+      document.documentElement.setAttribute('data-bs-theme', tema);
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

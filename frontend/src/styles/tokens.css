@@ -1,0 +1,52 @@
+/* Tokens de design do Sobra. Cores, formas e espaçamentos ficam todos aqui. */
+/* Mudar o produto de visual é trocar estes valores, nunca caçar cor espalhada pelo código. */
+
+:root,
+[data-bs-theme="light"] {
+  --cor-marinho: #041119;
+  --cor-primaria: #2cac5c;
+  --cor-primaria-hover: #249a51;
+  --cor-primaria-suave: #d7efe0;
+  --cor-fundo: #fbfcff;
+  --cor-superficie: #ffffff;
+  --cor-superficie-suave: #f5fbf8;
+  --cor-texto: #041119;
+  --cor-texto-suave: #5f6b72;
+  --cor-borda: #e5ece8;
+  --cor-perigo: #e8452c;
+  --cor-alerta: #eba51b;
+  --sombra-suave: 0 8px 24px rgb(4 17 25 / .06);
+  --sombra-elevada: 0 16px 40px rgb(4 17 25 / .12);
+
+  --raio-card: 16px;
+  --raio-input: 12px;
+  --raio-pilula: 999px;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+  --espaco-8: 64px;
+
+  --fonte-titulo: 'Afacad', system-ui, sans-serif;
+  --fonte-texto: 'Poppins', system-ui, sans-serif;
+}
+
+[data-bs-theme="dark"] {
+  --cor-primaria: #34c46b;
+  --cor-primaria-hover: #2cac5c;
+  --cor-primaria-suave: #123826;
+  --cor-fundo: #041119;
+  --cor-superficie: #0b1d27;
+  --cor-superficie-suave: #102631;
+  --cor-texto: #f5fbf8;
+  --cor-texto-suave: #9fb3ad;
+  --cor-borda: #1c3440;
+  --cor-perigo: #ff6b55;
+  --cor-alerta: #f5b93a;
+  --sombra-suave: 0 8px 24px rgb(0 0 0 / .35);
+  --sombra-elevada: 0 16px 40px rgb(0 0 0 / .5);
+}

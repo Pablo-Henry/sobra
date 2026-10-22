@@ -1,0 +1,89 @@
+<!-- Vitrine temporária do design system. Remover quando o Painel (Tarefa 16) existir. -->
+<main class="vitrine">
+  <header class="vitrine__cabecalho">
+    <div class="vitrine__logo">
+      <span class="vitrine__ponto" aria-hidden="true"></span>
+      <span class="vitrine__nome">Sobra</span>
+    </div>
+    <app-alternador-tema />
+  </header>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Tipografia</p>
+    <h1>Saiba quanto sobra</h1>
+    <h2>Guarde o que importa</h2>
+    <h3>Resumo do mês</h3>
+    <h4>Entradas e saídas</h4>
+    <h5>Categoria</h5>
+    <p>Texto de corpo em Poppins, usado em parágrafos e descrições em geral.</p>
+    <p class="valor-monetario">R$ 1.234,56</p>
+  </section>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Botões</p>
+    <div class="vitrine__linha">
+      <button type="button" class="btn btn-primario">Registrar</button>
+      <button type="button" class="btn btn-secundario">Cancelar</button>
+      <button type="button" class="btn btn-perigo">Excluir</button>
+      <button type="button" class="btn btn-primario" disabled>Enviando…</button>
+    </div>
+  </section>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Badges de status</p>
+    <div class="vitrine__linha">
+      <span class="badge-status badge-entrada">Entradas</span>
+      <span class="badge-status badge-saida">Saídas</span>
+      <span class="badge-status badge-sobra-META_ATINGIDA">Meta de 30% atingida</span>
+      <span class="badge-status badge-sobra-ABAIXO_DA_META">Abaixo dos 30%</span>
+      <span class="badge-status badge-sobra-NEGATIVA">Sobra negativa</span>
+    </div>
+  </section>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Toggle segmentado</p>
+    <div class="toggle-segmentado" role="tablist">
+      <button type="button" class="toggle-segmentado__opcao" role="tab" aria-selected="true">Entradas</button>
+      <button type="button" class="toggle-segmentado__opcao" role="tab" aria-selected="false">Saídas</button>
+    </div>
+  </section>
+
+  <section class="vitrine__secao vitrine__grade">
+    <article class="cartao">
+      <p class="rotulo">Entradas</p>
+      <p class="valor-monetario">R$ 5.200,00</p>
+      <span class="badge-status badge-entrada">Entradas</span>
+    </article>
+    <article class="cartao">
+      <p class="rotulo">Saídas</p>
+      <p class="valor-monetario">R$ 3.100,00</p>
+      <span class="badge-status badge-saida">Saídas</span>
+    </article>
+    <article class="cartao">
+      <p class="rotulo">Sobra do mês</p>
+      <p class="valor-monetario">R$ 2.100,00</p>
+      <span class="badge-status badge-sobra-META_ATINGIDA">Meta de 30% atingida</span>
+    </article>
+  </section>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Formulário</p>
+    <div class="vitrine__linha vitrine__linha--form">
+      <div>
+        <label class="form-label" for="exemplo-nome">Nome</label>
+        <input class="form-control" id="exemplo-nome" type="text" placeholder="Seu nome">
+      </div>
+      <div>
+        <label class="form-label" for="exemplo-invalido">Com erro</label>
+        <input class="form-control is-invalid" id="exemplo-invalido" type="text" value="dado inválido">
+      </div>
+    </div>
+  </section>
+
+  <section class="vitrine__secao">
+    <p class="rotulo">Carregando</p>
+    <div class="esqueleto vitrine__esqueleto"></div>
+  </section>
+
+  <router-outlet />
+</main>
