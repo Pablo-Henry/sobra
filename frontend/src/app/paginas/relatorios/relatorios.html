@@ -1,0 +1,223 @@
+<div class="relatorios">
+  <header class="relatorios__cabecalho">
+    <div id="seletor-ano" class="seletor-ano" role="group" aria-label="Ano dos relatórios">
+      <button
+        type="button"
+        class="seletor-ano__botao"
+        aria-label="Ano anterior"
+        (click)="irParaAnoAnterior()"
+      >
+        <lucide-icon [img]="iconeAnterior" [size]="20" aria-hidden="true" />
+      </button>
+      <span class="seletor-ano__valor">{{ anoSelecionado() }}</span>
+      <button
+        type="button"
+        class="seletor-ano__botao"
+        aria-label="Próximo ano"
+        (click)="irParaProximoAno()"
+      >
+        <lucide-icon [img]="iconeProximo" [size]="20" aria-hidden="true" />
+      </button>
+    </div>
+
+    <app-toggle-segmentado
+      id="toggle-periodo"
+      [opcoes]="opcoesPeriodo"
+      [valor]="periodo()"
+      (mudou)="aoMudarPeriodo($event)"
+    />
+  </header>
+
+  @if (periodo() === 'MENSAL') {
+    <section class="relatorios__secao" aria-label="Relatório mensal">
+      <article class="cartao relatorios__cartao">
+        <h2 class="relatorios__titulo-secao">Entradas e saídas do ano</h2>
+        @if (estadoResumoAno() === 'carregando') {
+          <div class="esqueleto relatorios__esqueleto-grafico" aria-hidden="true"></div>
+        } @else if (estadoResumoAno() === 'erro') {
+          <div class="relatorios__erro">
+            <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+            <p>Não conseguimos carregar os dados do ano.</p>
+            <button type="button" class="btn btn-secundario" (click)="tentarNovamenteResumoAno()">Tentar novamente</button>
+          </div>
+        } @else if (estadoResumoAno() === 'vazio') {
+          <app-estado-vazio
+            [icone]="iconeVazio"
+            titulo="Nenhum lançamento em {{ anoSelecionado() }}"
+            texto="Assim que você registrar entradas ou saídas, o gráfico do ano aparece aqui."
+          />
+        } @else {
+          <app-grafico-barras
+            id="grafico-entradas-saidas-mes"
+            titulo="Entradas x saídas por mês"
+            [descricaoAcessivel]="descricaoEntradasSaidasMes()"
+            [rotulos]="nomesMesesAbreviados"
+            [series]="seriesEntradasSaidasMes()"
+            [indiceDestaque]="indiceDestaqueMes()"
+          />
+        }
+      </article>
+
+      <article class="cartao relatorios__cartao">
+        <div class="relatorios__cabecalho-cartao">
+          <h2 class="relatorios__titulo-secao">Saídas por categoria</h2>
+          <label class="relatorios__rotulo-select" for="seletor-mes-categorias">Mês</label>
+          <select
+            id="seletor-mes-categorias"
+            class="form-select relatorios__select-mes"
+            [value]="mesCategorias()"
+            (change)="aoMudarMesCategorias(seletorMesCategorias.value)"
+            #seletorMesCategorias
+          >
+            @for (nome of nomesMeses; track nome; let indice = $index) {
+              <option [value]="indice + 1">{{ nome }}</option>
+            }
+          </select>
+        </div>
+        @if (estadoCategorias() === 'carregando') {
+          <div class="esqueleto relatorios__esqueleto-grafico" aria-hidden="true"></div>
+        } @else if (estadoCategorias() === 'erro') {
+          <div class="relatorios__erro">
+            <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+            <p>Não conseguimos carregar as categorias do mês.</p>
+            <button type="button" class="btn btn-secundario" (click)="tentarNovamenteCategorias()">Tentar novamente</button>
+          </div>
+        } @else if (estadoCategorias() === 'vazio') {
+          <app-estado-vazio
+            [icone]="iconeVazio"
+            titulo="Nenhuma saída em {{ rotuloMesCategorias() }}"
+            texto="Registre uma saída nesse mês para ver o comparativo por categoria."
+          />
+        } @else {
+          <app-grafico-barras
+            id="grafico-saidas-categoria"
+            titulo="Saídas por categoria"
+            [descricaoAcessivel]="descricaoCategorias()"
+            [rotulos]="dadosCategorias().rotulos"
+            [series]="dadosCategorias().series"
+            [horizontal]="true"
+          />
+        }
+      </article>
+    </section>
+  } @else {
+    <section class="relatorios__secao" aria-label="Relatório anual">
+      <article class="cartao relatorios__cartao">
+        <h2 class="relatorios__titulo-secao">Fechamento de {{ anoSelecionado() }}</h2>
+        @if (estadoResumoAno() === 'carregando') {
+          <div class="esqueleto relatorios__esqueleto-tabela" aria-hidden="true"></div>
+        } @else if (estadoResumoAno() === 'erro') {
+          <div class="relatorios__erro">
+            <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+            <p>Não conseguimos carregar o fechamento do ano.</p>
+            <button type="button" class="btn btn-secundario" (click)="tentarNovamenteResumoAno()">Tentar novamente</button>
+          </div>
+        } @else if (estadoResumoAno() === 'vazio') {
+          <app-estado-vazio
+            [icone]="iconeVazio"
+            titulo="Nenhum lançamento em {{ anoSelecionado() }}"
+            texto="Assim que você registrar entradas ou saídas, o fechamento do ano aparece aqui."
+          />
+        } @else if (resumoAno(); as resumo) {
+          <div class="relatorios__tabela-rolagem">
+            <table id="tabela-fechamento-anual" class="tabela-fechamento">
+              <caption class="visualmente-oculto">Fechamento de {{ anoSelecionado() }}, mês a mês</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Mês</th>
+                  <th scope="col">Entradas</th>
+                  <th scope="col">Saídas</th>
+                  <th scope="col">Sobra</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (linha of linhasFechamentoAnual(); track linha.mes) {
+                  <tr>
+                    <th scope="row">{{ nomesMeses[linha.mes - 1] }}</th>
+                    <td>{{ linha.entradas | moedaBrl }}</td>
+                    <td>{{ linha.saidas | moedaBrl }}</td>
+                    <td>
+                      {{ linha.sobra | moedaBrl }}
+                      <span class="badge-status" [class]="classeBadgeSituacao(linha.situacao)">
+                        {{ rotuloSituacao(linha.situacao) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Total do ano</th>
+                  <td>{{ resumo.total.entradas | moedaBrl }}</td>
+                  <td>{{ resumo.total.saidas | moedaBrl }}</td>
+                  <td>
+                    {{ resumo.total.sobra | moedaBrl }}
+                    @if (situacaoTotalAno(); as situacao) {
+                      <span class="badge-status" [class]="classeBadgeSituacao(situacao)">
+                        {{ rotuloSituacao(situacao) }}
+                      </span>
+                    }
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article class="cartao relatorios__cartao">
+        <h2 class="relatorios__titulo-secao">Comparativo entre anos</h2>
+        @if (estadoComparativoAnos() === 'carregando') {
+          <div class="esqueleto relatorios__esqueleto-grafico" aria-hidden="true"></div>
+        } @else if (estadoComparativoAnos() === 'erro') {
+          <div class="relatorios__erro">
+            <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+            <p>Não conseguimos carregar o comparativo entre anos.</p>
+            <button type="button" class="btn btn-secundario" (click)="tentarNovamenteComparativoAnos()">Tentar novamente</button>
+          </div>
+        } @else if (estadoComparativoAnos() === 'vazio') {
+          <app-estado-vazio
+            [icone]="iconeVazio"
+            titulo="Sem dados para comparar"
+            texto="Assim que houver lançamentos nos últimos anos, o comparativo aparece aqui."
+          />
+        } @else {
+          <app-grafico-barras
+            id="grafico-comparativo-anos"
+            titulo="Entradas x saídas dos últimos 3 anos"
+            [descricaoAcessivel]="descricaoComparativoAnos()"
+            [rotulos]="dadosComparativoAnos().rotulos"
+            [series]="dadosComparativoAnos().series"
+          />
+        }
+      </article>
+
+      <article class="cartao relatorios__cartao">
+        <h2 class="relatorios__titulo-secao">Saídas: {{ anoSelecionado() }} x {{ anoSelecionado() - 1 }}</h2>
+        @if (estadoSaidasAnoAtualAnterior() === 'carregando') {
+          <div class="esqueleto relatorios__esqueleto-grafico" aria-hidden="true"></div>
+        } @else if (estadoSaidasAnoAtualAnterior() === 'erro') {
+          <div class="relatorios__erro">
+            <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+            <p>Não conseguimos carregar as saídas dos dois anos.</p>
+            <button type="button" class="btn btn-secundario" (click)="tentarNovamenteResumoAno()">Tentar novamente</button>
+          </div>
+        } @else if (estadoSaidasAnoAtualAnterior() === 'vazio') {
+          <app-estado-vazio
+            [icone]="iconeVazio"
+            titulo="Nenhuma saída para comparar"
+            texto="Assim que houver saídas nesses dois anos, o comparativo mês a mês aparece aqui."
+          />
+        } @else {
+          <app-grafico-barras
+            id="grafico-saidas-ano-atual-anterior"
+            titulo="Saídas mês a mês"
+            [descricaoAcessivel]="descricaoSaidasAnoAtualAnterior()"
+            [rotulos]="nomesMesesAbreviados"
+            [series]="seriesSaidasAnoAtualAnterior()"
+          />
+        }
+      </article>
+    </section>
+  }
+</div>

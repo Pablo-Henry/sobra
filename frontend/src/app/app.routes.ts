@@ -22,7 +22,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'painel', pathMatch: 'full' },
       { path: 'painel', loadComponent: () => import('./paginas/painel/painel').then((modulo) => modulo.Painel) },
-      { path: 'relatorios', component: PaginaProvisoria, data: { titulo: 'Relatórios' } },
+      { path: 'relatorios', loadComponent: () => import('./paginas/relatorios/relatorios').then((modulo) => modulo.Relatorios) },
       { path: 'perfil', component: PaginaProvisoria, data: { titulo: 'Perfil' } },
       { path: '**', redirectTo: 'painel' },
     ],

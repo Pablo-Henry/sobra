@@ -1,0 +1,27 @@
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ titulo() }}</figcaption>
+  <div class="grafico__area">
+    <canvas #tela role="img" [attr.aria-label]="descricaoAcessivel()"></canvas>
+  </div>
+  <table class="visualmente-oculto">
+    <caption>{{ titulo() }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Período</th>
+        @for (serie of series(); track serie.nome) {
+          <th scope="col">{{ serie.nome }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (rotulo of rotulos(); track rotulo; let indice = $index) {
+        <tr>
+          <th scope="row">{{ rotulo }}</th>
+          @for (serie of series(); track serie.nome) {
+            <td>{{ serie.valores[indice] | moedaBrl }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</figure>
