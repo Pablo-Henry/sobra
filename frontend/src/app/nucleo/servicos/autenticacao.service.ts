@@ -64,6 +64,12 @@ export class AutenticacaoService {
     if (!texto) {
       return null;
     }
-    return JSON.parse(texto) as Usuario;
+    // Se o valor salvo estiver corrompido, trata como se não houvesse sessão.
+    try {
+      return JSON.parse(texto) as Usuario;
+    } catch {
+      localStorage.removeItem(CHAVE_USUARIO);
+      return null;
+    }
   }
 }
