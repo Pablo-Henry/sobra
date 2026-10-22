@@ -1,0 +1,214 @@
+:host {
+  display: block;
+}
+
+.perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  max-width: 760px;
+}
+
+.perfil__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.perfil__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+.perfil__botao-sair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex-shrink: 0;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.botao-icone:hover {
+  background: var(--cor-perigo);
+  color: #fff;
+  border-color: var(--cor-perigo);
+}
+
+.perfil__titulo-secao {
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  margin: 0 0 var(--espaco-4);
+}
+
+.perfil__subtitulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-suave);
+}
+
+.perfil__esqueleto {
+  height: 48px;
+  border-radius: var(--raio-input);
+  margin-bottom: var(--espaco-3);
+}
+
+.perfil__erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.perfil__erro lucide-icon {
+  color: var(--cor-perigo);
+}
+
+.campo__ajuda {
+  margin: var(--espaco-2) 0 0;
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+}
+
+.perfil__somente-leitura {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-input);
+  background: var(--cor-superficie-suave);
+}
+
+@media (min-width: 576px) {
+  .perfil__somente-leitura {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.campo--leitura .campo__valor {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+}
+
+.formulario__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+}
+
+.botao-entrar__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  animation: girar-spinner-perfil .7s linear infinite;
+}
+
+@keyframes girar-spinner-perfil {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-entrar__spinner {
+    animation: none;
+  }
+}
+
+.perfil__listas-categorias {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+}
+
+@media (min-width: 768px) {
+  .perfil__listas-categorias {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.perfil__lista-vazia {
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+  margin: 0;
+}
+
+.perfil__categorias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.perfil__categoria {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-input);
+  background: var(--cor-superficie-suave);
+  transition: background-color 0.15s ease;
+}
+
+.perfil__categoria:hover {
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-superficie-suave));
+}
+
+.perfil__categoria-info {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.perfil__formulario-categoria {
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.perfil__formulario-categoria-linha {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 576px) {
+  .perfil__formulario-categoria-linha {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

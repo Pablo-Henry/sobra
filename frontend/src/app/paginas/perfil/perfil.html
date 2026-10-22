@@ -1,0 +1,248 @@
+<div class="perfil">
+  <header class="perfil__cabecalho">
+    <div>
+      <p class="rotulo">Sua conta</p>
+      <h1 class="perfil__titulo">Perfil</h1>
+    </div>
+    <button id="botao-sair-perfil" type="button" class="btn btn-secundario perfil__botao-sair" (click)="sair()">
+      <lucide-icon [img]="iconeSair" [size]="18" aria-hidden="true" />
+      <span>Sair</span>
+    </button>
+  </header>
+
+  <section class="cartao perfil__cartao" aria-label="Seus dados">
+    <h2 class="perfil__titulo-secao">Seus dados</h2>
+
+    @if (estadoPerfil() === 'carregando') {
+      <div class="esqueleto perfil__esqueleto" aria-hidden="true"></div>
+      <div class="esqueleto perfil__esqueleto" aria-hidden="true"></div>
+      <div class="esqueleto perfil__esqueleto" aria-hidden="true"></div>
+    } @else if (estadoPerfil() === 'erro') {
+      <div class="perfil__erro">
+        <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+        <p>Não conseguimos carregar o seu perfil.</p>
+        <button type="button" class="btn btn-secundario" (click)="tentarNovamentePerfil()">Tentar novamente</button>
+      </div>
+    } @else if (usuarioCarregado(); as usuario) {
+      <form id="formulario-perfil" class="formulario" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+        <div class="campo">
+          <label class="form-label" for="campo-nome">Nome completo</label>
+          <input
+            id="campo-nome"
+            type="text"
+            class="form-control"
+            formControlName="nome"
+            autocomplete="name"
+            aria-describedby="campo-nome-erro"
+          />
+          <app-campo-erro [controle]="formulario.controls.nome" [mensagens]="mensagensNome" idCampo="campo-nome" />
+        </div>
+
+        <div class="campo">
+          <label class="form-label" for="campo-data-nascimento">Data de nascimento</label>
+          <input
+            id="campo-data-nascimento"
+            type="date"
+            class="form-control"
+            formControlName="dataNascimento"
+            autocomplete="bday"
+            aria-describedby="campo-data-nascimento-erro campo-data-nascimento-idade"
+          />
+          @if (dataNascimentoAtual() | idade; as idadeAtual) {
+            <p id="campo-data-nascimento-idade" class="campo__ajuda">Você tem {{ idadeAtual }} anos.</p>
+          }
+          <app-campo-erro
+            [controle]="formulario.controls.dataNascimento"
+            [mensagens]="mensagensDataNascimento"
+            idCampo="campo-data-nascimento"
+          />
+        </div>
+
+        <div class="campo">
+          <label class="form-label" for="campo-telefone-perfil">Telefone</label>
+          <input
+            id="campo-telefone-perfil"
+            type="tel"
+            class="form-control"
+            formControlName="telefone"
+            mask="(00) 0000-0000||(00) 00000-0000"
+            inputmode="numeric"
+            autocomplete="tel"
+            aria-describedby="campo-telefone-perfil-erro"
+          />
+          <app-campo-erro
+            [controle]="formulario.controls.telefone"
+            [mensagens]="mensagensTelefone"
+            idCampo="campo-telefone-perfil"
+          />
+        </div>
+
+        <div class="campo">
+          <label class="form-label" for="campo-salario">Salário mensal</label>
+          <input
+            id="campo-salario"
+            type="text"
+            class="form-control"
+            formControlName="salario"
+            mask="separator.2"
+            prefix="R$ "
+            inputmode="decimal"
+            aria-describedby="campo-salario-erro campo-salario-sugestao"
+          />
+          @if (textoSugestao30()) {
+            <p id="campo-salario-sugestao" class="campo__ajuda">{{ textoSugestao30() }}</p>
+          }
+          <app-campo-erro [controle]="formulario.controls.salario" [mensagens]="mensagensSalario" idCampo="campo-salario" />
+        </div>
+
+        <div class="perfil__somente-leitura">
+          <div class="campo campo--leitura">
+            <span class="form-label">E-mail</span>
+            <p class="campo__valor">{{ usuario.email }}</p>
+          </div>
+          <div class="campo campo--leitura">
+            <span class="form-label">CPF</span>
+            <p class="campo__valor">{{ cpfMascarado() }}</p>
+          </div>
+        </div>
+
+        <div class="formulario__acoes">
+          <button id="botao-salvar-perfil" type="submit" class="btn btn-primario" [disabled]="enviando()">
+            @if (enviando()) {
+              <span class="botao-entrar__spinner" aria-hidden="true"></span>
+              <span>Salvando...</span>
+            } @else {
+              <span>Salvar alterações</span>
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+
+  <section id="minhas-categorias" class="cartao perfil__cartao" aria-label="Minhas categorias">
+    <h2 class="perfil__titulo-secao">Minhas categorias</h2>
+
+    @if (estadoCategorias() === 'carregando') {
+      <div class="esqueleto perfil__esqueleto" aria-hidden="true"></div>
+      <div class="esqueleto perfil__esqueleto" aria-hidden="true"></div>
+    } @else if (estadoCategorias() === 'erro') {
+      <div class="perfil__erro">
+        <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+        <p>Não conseguimos carregar suas categorias.</p>
+        <button type="button" class="btn btn-secundario" (click)="tentarNovamenteCategorias()">Tentar novamente</button>
+      </div>
+    } @else if (!temCategoriaPropria()) {
+      <app-estado-vazio
+        [icone]="iconeCategoriasVazias"
+        titulo="Você ainda não criou categorias"
+        texto="Crie categorias próprias para organizar melhor suas entradas e saídas."
+      />
+    } @else {
+      <div class="perfil__listas-categorias">
+        <div class="perfil__lista-categoria">
+          <h3 class="perfil__subtitulo">Entradas</h3>
+          @if (categoriasEntradas().length === 0) {
+            <p class="perfil__lista-vazia">Nenhuma categoria própria de entrada ainda.</p>
+          } @else {
+            <ul class="perfil__categorias">
+              @for (categoria of categoriasEntradas(); track categoria.id) {
+                <li class="perfil__categoria">
+                  <span class="perfil__categoria-info">
+                    <lucide-icon [img]="obterIcone(categoria.icone)" [size]="18" aria-hidden="true" />
+                    {{ categoria.nome }}
+                  </span>
+                  <button
+                    type="button"
+                    class="botao-icone"
+                    [attr.aria-label]="'Excluir categoria ' + categoria.nome"
+                    (click)="excluirCategoria(categoria)"
+                  >
+                    <lucide-icon [img]="iconeExcluir" [size]="16" aria-hidden="true" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="perfil__lista-categoria">
+          <h3 class="perfil__subtitulo">Saídas</h3>
+          @if (categoriasSaidas().length === 0) {
+            <p class="perfil__lista-vazia">Nenhuma categoria própria de saída ainda.</p>
+          } @else {
+            <ul class="perfil__categorias">
+              @for (categoria of categoriasSaidas(); track categoria.id) {
+                <li class="perfil__categoria">
+                  <span class="perfil__categoria-info">
+                    <lucide-icon [img]="obterIcone(categoria.icone)" [size]="18" aria-hidden="true" />
+                    {{ categoria.nome }}
+                  </span>
+                  <button
+                    type="button"
+                    class="botao-icone"
+                    [attr.aria-label]="'Excluir categoria ' + categoria.nome"
+                    (click)="excluirCategoria(categoria)"
+                  >
+                    <lucide-icon [img]="iconeExcluir" [size]="16" aria-hidden="true" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+
+    <form
+      id="formulario-categoria"
+      class="formulario perfil__formulario-categoria"
+      [formGroup]="formularioCategoria"
+      (ngSubmit)="criarCategoria()"
+      novalidate
+    >
+      <h3 class="perfil__subtitulo">Criar categoria</h3>
+
+      <div class="campo">
+        <label class="form-label" for="campo-nome-categoria">Nome</label>
+        <input
+          id="campo-nome-categoria"
+          type="text"
+          class="form-control"
+          formControlName="nome"
+          aria-describedby="campo-nome-categoria-erro"
+        />
+        <app-campo-erro
+          [controle]="formularioCategoria.controls.nome"
+          [mensagens]="mensagensNomeCategoria"
+          idCampo="campo-nome-categoria"
+        />
+      </div>
+
+      <div class="perfil__formulario-categoria-linha">
+        <div class="campo">
+          <label class="form-label" for="campo-tipo-categoria">Tipo</label>
+          <select id="campo-tipo-categoria" class="form-select" formControlName="tipo">
+            <option value="ENTRADA">Entrada</option>
+            <option value="SAIDA">Saída</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="form-label" for="campo-icone-categoria">Ícone</label>
+          <select id="campo-icone-categoria" class="form-select" formControlName="icone">
+            @for (opcao of iconesDisponiveis; track opcao.valor) {
+              <option [value]="opcao.valor">{{ opcao.rotulo }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="formulario__acoes">
+        <button id="botao-criar-categoria" type="submit" class="btn btn-primario" [disabled]="enviandoCategoria()">
+          Criar categoria
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

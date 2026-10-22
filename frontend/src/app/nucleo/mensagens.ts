@@ -19,6 +19,7 @@ export const MENSAGENS = {
     categoriaOutroTipo: 'Esta categoria não pertence a este tipo de lançamento.',
     nomeMeta: 'Dê um nome à meta (de 2 a 60 caracteres).',
     prazoMeta: 'O prazo precisa ser uma data futura.',
+    nomeCategoria: 'Use de 2 a 40 caracteres, sem símbolos como < > { }.',
   },
   erros: {
     VALIDACAO_FALHOU: 'Alguns campos estão inválidos. Confira e tente de novo.',
