@@ -1,0 +1,164 @@
+:host {
+  display: block;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  max-width: 1100px;
+}
+
+.painel__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.painel__titulo-secao {
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.painel__cartao .painel__titulo-secao {
+  margin-bottom: var(--espaco-4);
+}
+
+/* Botão "Novo lançamento": flutuante no canto inferior no mobile, normal no topo a partir de lg. */
+.painel__botao-novo {
+  position: fixed;
+  right: var(--espaco-4);
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  z-index: 15;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: var(--sombra-elevada);
+}
+
+.painel__botao-novo-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (min-width: 992px) {
+  .painel__botao-novo {
+    position: static;
+    width: auto;
+    height: auto;
+    padding-inline: var(--espaco-5);
+    border-radius: var(--raio-pilula);
+    box-shadow: none;
+    gap: var(--espaco-2);
+  }
+
+  .painel__botao-novo-texto {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+.painel__resumo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .painel__resumo {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.painel__esqueleto-cartao {
+  height: 150px;
+  border-radius: var(--raio-card);
+}
+
+.painel__esqueleto-linha {
+  height: 48px;
+  border-radius: var(--raio-input);
+}
+
+.painel__erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.painel__erro lucide-icon {
+  color: var(--cor-perigo);
+}
+
+.painel__guarde30-texto {
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--espaco-4);
+}
+
+.painel__guarde30-texto strong {
+  color: var(--cor-texto);
+}
+
+.painel__alerta {
+  margin: var(--espaco-3) 0 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-input);
+  background: color-mix(in srgb, var(--cor-alerta) 14%, transparent);
+  color: var(--cor-texto);
+  font-size: 14px;
+}
+
+.painel__meta-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-5);
+}
+
+.painel__meta-nome {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin: 0 0 var(--espaco-1);
+}
+
+.painel__meta-valores {
+  color: var(--cor-texto-suave);
+  margin: 0 0 var(--espaco-1);
+}
+
+.painel__meta-prazo {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  margin: 0 0 var(--espaco-3);
+}
+
+.painel__meta-acoes {
+  display: flex;
+  gap: var(--espaco-3);
+}
+
+.painel__lancamentos-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+}

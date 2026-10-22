@@ -1,0 +1,183 @@
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lista-lancamentos__esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.lista-lancamentos__linha-esqueleto {
+  height: 56px;
+  border-radius: var(--raio-input);
+}
+
+.lista-lancamentos__erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.lista-lancamentos__erro lucide-icon {
+  color: var(--cor-perigo);
+}
+
+/* Tabela (>= md): linhas com hover suave e separador fino entre elas. */
+.tabela-lancamentos {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-lancamentos th {
+  text-align: left;
+  padding: var(--espaco-3) var(--espaco-3);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--cor-texto-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.tabela-lancamentos td {
+  padding: var(--espaco-4) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+
+.tabela-lancamentos tbody tr {
+  transition: background-color .2s ease;
+}
+
+.tabela-lancamentos tbody tr:hover {
+  background: var(--cor-superficie-suave);
+}
+
+.tabela-lancamentos__categoria {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto-suave);
+}
+
+.tabela-lancamentos__valor {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-lancamentos__acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.botao-icone:hover {
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+}
+
+.botao-icone--perigo:hover {
+  background: color-mix(in srgb, var(--cor-perigo) 12%, transparent);
+  color: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+}
+
+/* Cards do mobile: cada lançamento vira uma linha com ícone, texto e valor. */
+.lista-lancamentos-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lista-lancamentos-mobile__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-input);
+  background: var(--cor-superficie-suave);
+}
+
+.lista-lancamentos-mobile__icone {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+}
+
+.lista-lancamentos-mobile__texto {
+  min-width: 0;
+}
+
+.lista-lancamentos-mobile__descricao {
+  font-weight: 600;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lista-lancamentos-mobile__detalhe {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+}
+
+.lista-lancamentos-mobile__valor {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  justify-self: end;
+}
+
+.lista-lancamentos-mobile__acoes {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  gap: var(--espaco-2);
+  justify-self: end;
+}
+
+.lista-lancamentos__rodape {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--espaco-5);
+}

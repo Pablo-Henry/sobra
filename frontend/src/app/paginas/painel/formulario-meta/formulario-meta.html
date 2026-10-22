@@ -1,0 +1,42 @@
+<dialog #dialogo class="modal-formulario" (cancel)="aoCancelarNativo($event)" aria-labelledby="titulo-formulario-meta">
+  <form class="modal-formulario__conteudo" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <header class="modal-formulario__cabecalho">
+      <h2 id="titulo-formulario-meta">Meta mensal</h2>
+      <button type="button" class="botao-icone" aria-label="Fechar" (click)="pedirFechamento()">
+        <lucide-icon [img]="iconeFechar" [size]="18" aria-hidden="true" />
+      </button>
+    </header>
+
+    <div class="campo">
+      <label class="form-label" for="campo-nome-meta">Nome da meta</label>
+      <input id="campo-nome-meta" type="text" class="form-control" formControlName="nome" aria-describedby="campo-nome-meta-erro" />
+      <app-campo-erro [controle]="formulario.controls.nome" [mensagens]="mensagensNome" idCampo="campo-nome-meta" />
+    </div>
+
+    <div class="campo">
+      <label class="form-label" for="campo-valor-alvo">Valor-alvo</label>
+      <input
+        id="campo-valor-alvo"
+        type="text"
+        class="form-control"
+        formControlName="valorAlvo"
+        mask="separator.2"
+        prefix="R$ "
+        inputmode="decimal"
+        aria-describedby="campo-valor-alvo-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.valorAlvo" [mensagens]="mensagensValorAlvo" idCampo="campo-valor-alvo" />
+    </div>
+
+    <div class="campo">
+      <label class="form-label" for="campo-prazo-meta">Prazo (opcional)</label>
+      <input id="campo-prazo-meta" type="date" class="form-control" formControlName="prazo" aria-describedby="campo-prazo-meta-erro" />
+      <app-campo-erro [controle]="formulario.controls.prazo" [mensagens]="mensagensPrazo" idCampo="campo-prazo-meta" />
+    </div>
+
+    <div class="modal-formulario__acoes">
+      <button type="button" class="btn btn-secundario" (click)="pedirFechamento()">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="enviando()">Salvar meta</button>
+    </div>
+  </form>
+</dialog>

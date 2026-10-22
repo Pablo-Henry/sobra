@@ -1,0 +1,112 @@
+@if (estado() === 'carregando') {
+  <div class="lista-lancamentos__esqueleto" aria-hidden="true">
+    @for (linha of [1, 2, 3, 4]; track linha) {
+      <div class="esqueleto lista-lancamentos__linha-esqueleto"></div>
+    }
+  </div>
+} @else if (estado() === 'erro') {
+  <div class="lista-lancamentos__erro">
+    <lucide-icon [img]="iconeErro" [size]="28" aria-hidden="true" />
+    <p>Não conseguimos carregar os lançamentos agora.</p>
+    <button type="button" id="botao-tentar-novamente" class="btn btn-secundario" (click)="tentarNovamente.emit()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (estado() === 'vazio') {
+  <app-estado-vazio
+    [icone]="iconeVazio"
+    [titulo]="tituloVazio()"
+    [texto]="textoVazio()"
+    textoBotao="Registrar lançamento"
+    (acao)="registrarPrimeiro.emit()"
+  />
+} @else {
+  <table id="tabela-lancamentos" class="tabela-lancamentos d-none d-md-table">
+    <caption class="visualmente-oculto">Lançamentos do mês</caption>
+    <thead>
+      <tr>
+        <th scope="col">Data</th>
+        <th scope="col">Descrição</th>
+        <th scope="col">Categoria</th>
+        <th scope="col">Valor</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (lancamento of itens(); track lancamento.id) {
+        <tr [attr.data-id]="lancamento.id">
+          <td>{{ formatarData(lancamento.data) }}</td>
+          <td>{{ lancamento.descricao }}</td>
+          <td class="tabela-lancamentos__categoria">
+            <lucide-icon [img]="obterIcone(lancamento.categoria.icone)" [size]="16" aria-hidden="true" />
+            {{ lancamento.categoria.nome }}
+          </td>
+          <td class="tabela-lancamentos__valor">{{ lancamento.valorEmCentavos | moedaBrl }}</td>
+          <td class="tabela-lancamentos__acoes">
+            <button
+              type="button"
+              class="botao-icone botao-editar"
+              [attr.aria-label]="'Editar ' + lancamento.descricao"
+              (click)="editar.emit(lancamento)"
+            >
+              <lucide-icon [img]="iconePencil" [size]="16" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="botao-icone botao-icone--perigo botao-excluir"
+              [attr.aria-label]="'Excluir ' + lancamento.descricao"
+              (click)="excluir.emit(lancamento)"
+            >
+              <lucide-icon [img]="iconeTrash" [size]="16" aria-hidden="true" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <ul id="lista-lancamentos-mobile" class="lista-lancamentos-mobile d-md-none">
+    @for (lancamento of itens(); track lancamento.id) {
+      <li class="lista-lancamentos-mobile__item" [attr.data-id]="lancamento.id">
+        <div class="lista-lancamentos-mobile__icone">
+          <lucide-icon [img]="obterIcone(lancamento.categoria.icone)" [size]="18" aria-hidden="true" />
+        </div>
+        <div class="lista-lancamentos-mobile__texto">
+          <p class="lista-lancamentos-mobile__descricao">{{ lancamento.descricao }}</p>
+          <p class="lista-lancamentos-mobile__detalhe">{{ lancamento.categoria.nome }} · {{ formatarData(lancamento.data) }}</p>
+        </div>
+        <p class="lista-lancamentos-mobile__valor">{{ lancamento.valorEmCentavos | moedaBrl }}</p>
+        <div class="lista-lancamentos-mobile__acoes">
+          <button
+            type="button"
+            class="botao-icone botao-editar"
+            [attr.aria-label]="'Editar ' + lancamento.descricao"
+            (click)="editar.emit(lancamento)"
+          >
+            <lucide-icon [img]="iconePencil" [size]="16" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="botao-icone botao-icone--perigo botao-excluir"
+            [attr.aria-label]="'Excluir ' + lancamento.descricao"
+            (click)="excluir.emit(lancamento)"
+          >
+            <lucide-icon [img]="iconeTrash" [size]="16" aria-hidden="true" />
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+
+  @if (podeCarregarMais()) {
+    <div class="lista-lancamentos__rodape">
+      <button type="button" id="botao-carregar-mais" class="btn btn-secundario" [disabled]="carregandoMais()" (click)="carregarMais.emit()">
+        @if (carregandoMais()) {
+          Carregando...
+        } @else {
+          Carregar mais
+        }
+      </button>
+    </div>
+  }
+}

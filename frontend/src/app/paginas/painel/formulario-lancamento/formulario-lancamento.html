@@ -1,0 +1,107 @@
+<dialog #dialogo class="modal-formulario" (cancel)="aoCancelarNativo($event)" aria-labelledby="titulo-formulario-lancamento">
+  <form class="modal-formulario__conteudo" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <header class="modal-formulario__cabecalho">
+      <h2 id="titulo-formulario-lancamento">
+        @if (lancamentoEmEdicao()) {
+          Editar lançamento
+        } @else {
+          Novo lançamento
+        }
+      </h2>
+      <button type="button" class="botao-icone" aria-label="Fechar" (click)="pedirFechamento()">
+        <lucide-icon [img]="iconeFechar" [size]="18" aria-hidden="true" />
+      </button>
+    </header>
+
+    <fieldset id="campo-tipo" class="campo campo-tipo">
+      <legend class="form-label">Tipo</legend>
+      <div class="segmentado-radio">
+        <label class="segmentado-radio__opcao" [class.segmentado-radio__opcao--ativa]="formulario.controls.tipo.value === 'ENTRADA'">
+          <input
+            type="radio"
+            name="tipo"
+            value="ENTRADA"
+            formControlName="tipo"
+            (change)="aoMudarTipo('ENTRADA')"
+          />
+          Entrada
+        </label>
+        <label class="segmentado-radio__opcao" [class.segmentado-radio__opcao--ativa]="formulario.controls.tipo.value === 'SAIDA'">
+          <input
+            type="radio"
+            name="tipo"
+            value="SAIDA"
+            formControlName="tipo"
+            (change)="aoMudarTipo('SAIDA')"
+          />
+          Saída
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="campo">
+      <label class="form-label" for="campo-descricao">Descrição</label>
+      <input
+        id="campo-descricao"
+        type="text"
+        class="form-control"
+        formControlName="descricao"
+        aria-describedby="campo-descricao-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.descricao" [mensagens]="mensagensDescricao" idCampo="campo-descricao" />
+    </div>
+
+    <div class="campo">
+      <label class="form-label" for="campo-valor">Valor</label>
+      <input
+        id="campo-valor"
+        type="text"
+        class="form-control"
+        formControlName="valor"
+        mask="separator.2"
+        prefix="R$ "
+        inputmode="decimal"
+        aria-describedby="campo-valor-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.valor" [mensagens]="mensagensValor" idCampo="campo-valor" />
+    </div>
+
+    <div class="campo">
+      <label class="form-label" for="campo-data">Data</label>
+      <input
+        id="campo-data"
+        type="date"
+        class="form-control"
+        formControlName="data"
+        aria-describedby="campo-data-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.data" [mensagens]="mensagensData" idCampo="campo-data" />
+    </div>
+
+    <div class="campo">
+      <label class="form-label" for="campo-categoria">Categoria</label>
+      @if (estadoCategorias() === 'erro') {
+        <p class="campo__ajuda">Não foi possível carregar as categorias.</p>
+      } @else {
+        <select id="campo-categoria" class="form-select" formControlName="categoriaId" aria-describedby="campo-categoria-erro">
+          <option value="" disabled>Escolha uma categoria</option>
+          @for (categoria of categorias(); track categoria.id) {
+            <option [value]="categoria.id">{{ categoria.nome }}</option>
+          }
+        </select>
+      }
+      <app-campo-erro [controle]="formulario.controls.categoriaId" [mensagens]="mensagensCategoria" idCampo="campo-categoria" />
+    </div>
+
+    <div class="modal-formulario__acoes">
+      <button type="button" class="btn btn-secundario" (click)="pedirFechamento()">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+        @if (lancamentoEmEdicao()) {
+          Salvar alterações
+        } @else {
+          Registrar
+        }
+      </button>
+    </div>
+  </form>
+</dialog>

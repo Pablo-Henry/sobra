@@ -5,7 +5,7 @@
   <h4 class="estado-vazio__titulo">{{ titulo() }}</h4>
   <p class="estado-vazio__texto">{{ texto() }}</p>
   @if (textoBotao()) {
-    <button type="button" class="btn btn-primario" (click)="acao.emit()">
+    <button type="button" class="btn btn-primario" [attr.id]="idBotao()" (click)="acao.emit()">
       {{ textoBotao() }}
     </button>
   }

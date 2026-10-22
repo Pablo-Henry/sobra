@@ -13,5 +13,6 @@ export class EstadoVazio {
   readonly titulo = input.required<string>();
   readonly texto = input.required<string>();
   readonly textoBotao = input<string>();
+  readonly idBotao = input<string>();
   readonly acao = output<void>();
 }

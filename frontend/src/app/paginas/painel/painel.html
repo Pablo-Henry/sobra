@@ -1,0 +1,152 @@
+<div class="painel" #listaCartoes>
+  <header class="painel__cabecalho">
+    <app-seletor-mes
+      id="seletor-mes-painel"
+      [mes]="mesSelecionado()"
+      [ano]="anoSelecionado()"
+      (mudou)="aoMudarMes($event)"
+    />
+    <button
+      id="botao-novo-lancamento"
+      type="button"
+      class="btn btn-primario painel__botao-novo"
+      aria-label="Novo lançamento"
+      (click)="abrirNovoLancamento()"
+    >
+      <lucide-icon [img]="iconeNovo" [size]="20" aria-hidden="true" />
+      <span class="painel__botao-novo-texto">Novo lançamento</span>
+    </button>
+  </header>
+
+  <section id="resumo-mes" class="painel__resumo" aria-label="Resumo do mês">
+    @if (estadoResumo() === 'carregando') {
+      <div class="esqueleto painel__esqueleto-cartao" aria-hidden="true"></div>
+      <div class="esqueleto painel__esqueleto-cartao" aria-hidden="true"></div>
+      <div class="esqueleto painel__esqueleto-cartao" aria-hidden="true"></div>
+    } @else if (estadoResumo() === 'erro') {
+      <div class="cartao painel__erro">
+        <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+        <p>Não conseguimos carregar o resumo do mês.</p>
+        <button type="button" class="btn btn-secundario" (click)="tentarNovamenteResumo()">Tentar novamente</button>
+      </div>
+    } @else if (resumo(); as r) {
+      <app-cartao-resumo
+        id="cartao-entradas"
+        rotulo="Entradas"
+        tipo="entrada"
+        [icone]="iconeEntrada"
+        [valorEmCentavos]="r.totalEntradas"
+      />
+      <app-cartao-resumo
+        id="cartao-saidas"
+        rotulo="Saídas"
+        tipo="saida"
+        [icone]="iconeSaida"
+        [valorEmCentavos]="r.totalSaidas"
+      />
+      <app-cartao-resumo
+        id="cartao-sobra"
+        rotulo="Sobra do mês"
+        tipo="sobra"
+        [icone]="iconeSobra"
+        [valorEmCentavos]="r.sobra"
+        [situacao]="r.situacao"
+      />
+    }
+  </section>
+
+  <section id="cartao-guarde-30" class="cartao painel__cartao">
+    <h2 class="painel__titulo-secao">Guarde 30%</h2>
+    @if (estadoResumo() === 'carregando') {
+      <div class="esqueleto painel__esqueleto-linha" aria-hidden="true"></div>
+    } @else if (resumo(); as r) {
+      <p class="painel__guarde30-texto">
+        Sugerimos guardar <strong>{{ r.valorSugerido | moedaBrl }}</strong> este mês.
+        Você já guardou <strong>{{ r.sobra | moedaBrl }}</strong>.
+      </p>
+      <div
+        class="barra-progresso"
+        [class]="classeBarraGuarde30()"
+        role="progressbar"
+        aria-label="Progresso da meta de 30%"
+        [attr.aria-valuenow]="percentualGuarde30()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="barra-progresso__preenchimento" [style.width.%]="percentualGuarde30()"></div>
+      </div>
+      @if (textoAlertaSobra()) {
+        <p class="painel__alerta" role="status">{{ textoAlertaSobra() }}</p>
+      }
+    }
+  </section>
+
+  <section id="cartao-meta" class="cartao painel__cartao">
+    <h2 class="painel__titulo-secao">Meta</h2>
+    @if (estadoMeta() === 'carregando') {
+      <div class="esqueleto painel__esqueleto-linha" aria-hidden="true"></div>
+    } @else if (estadoMeta() === 'erro') {
+      <div class="painel__erro">
+        <lucide-icon [img]="iconeErro" [size]="24" aria-hidden="true" />
+        <p>Não conseguimos carregar a sua meta.</p>
+        <button type="button" class="btn btn-secundario" (click)="tentarNovamenteMeta()">Tentar novamente</button>
+      </div>
+    } @else if (estadoMeta() === 'vazio') {
+      <app-estado-vazio
+        [icone]="iconeMeta"
+        titulo="Defina uma meta (opcional)"
+        texto="Acompanhe quanto você consegue guardar por mês até alcançar um valor-alvo."
+        textoBotao="Criar meta"
+        idBotao="botao-criar-meta"
+        (acao)="abrirCriarMeta()"
+      />
+    } @else if (meta(); as m) {
+      <div class="painel__meta-conteudo">
+        <div #anelMeta>
+          <app-anel-progresso [percentual]="m.progresso" rotulo="Progresso" />
+        </div>
+        <div class="painel__meta-detalhes">
+          <p class="painel__meta-nome">{{ m.nome }}</p>
+          <p class="painel__meta-valores">
+            {{ m.valorAcumuladoEmCentavos | moedaBrl }} de {{ m.valorAlvoEmCentavos | moedaBrl }}
+          </p>
+          @if (m.prazo) {
+            <p class="painel__meta-prazo">Prazo: {{ formatarData(m.prazo) }}</p>
+          }
+          <div class="painel__meta-acoes">
+            <button id="botao-editar-meta" type="button" class="btn btn-secundario" (click)="abrirEditarMeta()">Editar</button>
+            <button id="botao-remover-meta" type="button" class="btn btn-secundario" (click)="removerMeta()">Remover</button>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="cartao painel__lancamentos">
+    <div class="painel__lancamentos-cabecalho">
+      <h2 class="painel__titulo-secao">Lançamentos</h2>
+      <app-toggle-segmentado
+        id="toggle-tipo"
+        [opcoes]="opcoesToggle"
+        [valor]="tipoVisivel()"
+        (mudou)="aoMudarToggle($event)"
+      />
+    </div>
+    <app-lista-lancamentos
+      [itens]="pagina()?.itens ?? []"
+      [estado]="estadoLista()"
+      [tipo]="tipoVisivel()"
+      [rotuloMes]="rotuloMesMinusculo()"
+      [podeCarregarMais]="!!pagina() && pagina()!.pagina < pagina()!.totalPaginas"
+      [carregandoMais]="carregandoMais()"
+      (editar)="editarLancamento($event)"
+      (excluir)="excluirLancamento($event)"
+      (carregarMais)="carregarMaisLancamentos()"
+      (tentarNovamente)="tentarNovamenteLista()"
+      (registrarPrimeiro)="abrirNovoLancamento()"
+    />
+  </section>
+</div>
+
+<app-formulario-lancamento (salvo)="aoSalvarLancamento($event)" />
+<app-formulario-meta (salvo)="aoSalvarMeta($event)" />
