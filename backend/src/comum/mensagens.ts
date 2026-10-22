@@ -11,6 +11,21 @@ export type CodigoErro =
   | 'MUITAS_TENTATIVAS'
   | 'ERRO_INTERNO';
 
+// Lista dos códigos de erro, usada no Swagger para documentar o enum de ErroDto
+export const CODIGOS_ERRO: CodigoErro[] = [
+  'VALIDACAO_FALHOU',
+  'CONTEUDO_NAO_PERMITIDO',
+  'CREDENCIAIS_INVALIDAS',
+  'SESSAO_EXPIRADA',
+  'NAO_ENCONTRADO',
+  'EMAIL_JA_CADASTRADO',
+  'CPF_JA_CADASTRADO',
+  'CATEGORIA_JA_EXISTE',
+  'CATEGORIA_EM_USO',
+  'MUITAS_TENTATIVAS',
+  'ERRO_INTERNO',
+];
+
 export const MENSAGENS_ERRO: Record<CodigoErro, string> = {
   VALIDACAO_FALHOU: 'Alguns campos estão inválidos. Confira e tente de novo.',
   CONTEUDO_NAO_PERMITIDO: 'O texto contém caracteres não permitidos.',

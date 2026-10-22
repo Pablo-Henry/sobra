@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CODIGOS_ERRO } from '../mensagens';
 
 // Representa um item de erros[] de campo, usado só nos erros de validação
 export class ErroDeCampoDto {
@@ -14,7 +15,7 @@ export class ErroDto {
   @ApiProperty({ example: 400 })
   statusCode: number;
 
-  @ApiProperty({ example: 'VALIDACAO_FALHOU' })
+  @ApiProperty({ enum: CODIGOS_ERRO, example: 'VALIDACAO_FALHOU' })
   codigo: string;
 
   @ApiProperty({ example: 'Alguns campos estão inválidos. Confira e tente de novo.' })
