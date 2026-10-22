@@ -16,6 +16,7 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Ver meu perfil' })
   @ApiResponse({ status: 200, description: 'Perfil do usuário logado', type: RespostaUsuarioDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   buscarPerfil(@UsuarioAtual() usuarioId: string) {
     return this.usuariosService.buscarPerfil(usuarioId);
   }
@@ -25,6 +26,7 @@ export class UsuariosController {
   @ApiResponse({ status: 200, description: 'Perfil atualizado', type: RespostaUsuarioDto })
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   atualizarPerfil(@UsuarioAtual() usuarioId: string, @Body() dados: AtualizarUsuarioDto) {
     return this.usuariosService.atualizarPerfil(usuarioId, dados);
   }

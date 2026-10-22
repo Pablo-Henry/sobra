@@ -13,18 +13,18 @@ export class LancamentoDto {
   @ApiProperty({ example: 'Mercado do mês' })
   descricao: string;
 
-  @ApiProperty({ example: 45890 })
+  @ApiProperty({ example: 45890, type: 'integer' })
   valorEmCentavos: number;
 
-  @ApiProperty({ example: '2026-10-05' })
+  @ApiProperty({ example: '2026-10-05', format: 'date' })
   data: string;
 
   @ApiProperty({ type: CategoriaDto })
   categoria: CategoriaDto;
 
-  @ApiProperty({ example: '2026-10-21T14:00:00.000Z' })
+  @ApiProperty({ example: '2026-10-21T14:00:00.000Z', format: 'date-time' })
   criadoEm: string;
 
-  @ApiProperty({ example: '2026-10-21T14:00:00.000Z' })
+  @ApiProperty({ example: '2026-10-21T14:00:00.000Z', format: 'date-time' })
   atualizadoEm: string;
 }

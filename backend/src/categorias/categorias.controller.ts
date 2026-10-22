@@ -18,6 +18,7 @@ export class CategoriasController {
   @ApiQuery({ name: 'tipo', enum: TipoLancamento, required: false })
   @ApiResponse({ status: 200, description: 'Categorias padrão do sistema e do usuário', type: [CategoriaDto] })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   listar(@UsuarioAtual() usuarioId: string, @Query('tipo') tipo?: TipoLancamento) {
     return this.categoriasService.listar(usuarioId, tipo);
   }
@@ -28,6 +29,7 @@ export class CategoriasController {
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 409, description: 'Já existe uma categoria com este nome e tipo', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   criar(@UsuarioAtual() usuarioId: string, @Body() dados: CriarCategoriaDto) {
     return this.categoriasService.criar(usuarioId, dados);
   }
@@ -39,6 +41,7 @@ export class CategoriasController {
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 404, description: 'Categoria não encontrada', type: ErroDto })
   @ApiResponse({ status: 409, description: 'Categoria possui lançamentos', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   excluir(@UsuarioAtual() usuarioId: string, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.categoriasService.excluir(usuarioId, id);
   }

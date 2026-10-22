@@ -12,7 +12,7 @@ export class ErroDeCampoDto {
 
 // Espelha o schema Erro do openapi.yaml, devolvido pelo FiltroExcecoes
 export class ErroDto {
-  @ApiProperty({ example: 400 })
+  @ApiProperty({ example: 400, type: 'integer' })
   statusCode: number;
 
   @ApiProperty({ enum: CODIGOS_ERRO, example: 'VALIDACAO_FALHOU' })
@@ -27,6 +27,6 @@ export class ErroDto {
   @ApiProperty({ example: '/api/auth/cadastro' })
   caminho: string;
 
-  @ApiProperty({ example: '2026-10-21T14:00:00.000Z' })
+  @ApiProperty({ example: '2026-10-21T14:00:00.000Z', format: 'date-time' })
   dataHora: string;
 }

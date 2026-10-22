@@ -20,6 +20,7 @@ export class LancamentosController {
   @ApiResponse({ status: 200, description: 'Página de lançamentos', type: PaginaLancamentosDto })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   listar(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroLancamentosDto) {
     return this.lancamentosService.listar(usuarioId, filtro);
   }
@@ -29,6 +30,7 @@ export class LancamentosController {
   @ApiResponse({ status: 201, description: 'Lançamento criado', type: LancamentoDto })
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   criar(@UsuarioAtual() usuarioId: string, @Body() dados: CriarLancamentoDto) {
     return this.lancamentosService.criar(usuarioId, dados);
   }
@@ -39,6 +41,7 @@ export class LancamentosController {
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 404, description: 'Lançamento não encontrado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   atualizar(
     @UsuarioAtual() usuarioId: string,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -53,6 +56,7 @@ export class LancamentosController {
   @ApiResponse({ status: 204, description: 'Lançamento excluído' })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
   @ApiResponse({ status: 404, description: 'Lançamento não encontrado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   excluir(@UsuarioAtual() usuarioId: string, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.lancamentosService.excluir(usuarioId, id);
   }

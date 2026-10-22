@@ -21,6 +21,7 @@ export class AutenticacaoController {
   @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
   @ApiResponse({ status: 409, description: 'E-mail ou CPF já cadastrado', type: ErroDto })
   @ApiResponse({ status: 429, description: 'Muitas tentativas', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   cadastrar(@Body() dados: CadastroDto) {
     return this.autenticacaoService.cadastrar(dados);
   }
@@ -31,6 +32,7 @@ export class AutenticacaoController {
   @ApiResponse({ status: 200, description: 'Login realizado', type: RespostaAutenticacaoDto })
   @ApiResponse({ status: 401, description: 'E-mail ou senha inválidos', type: ErroDto })
   @ApiResponse({ status: 429, description: 'Muitas tentativas', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   entrar(@Body() dados: EntrarDto) {
     return this.autenticacaoService.entrar(dados);
   }

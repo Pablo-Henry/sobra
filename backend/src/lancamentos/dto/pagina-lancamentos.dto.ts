@@ -6,15 +6,15 @@ export class PaginaLancamentosDto {
   @ApiProperty({ type: [LancamentoDto] })
   itens: LancamentoDto[];
 
-  @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1, type: 'integer' })
   pagina: number;
 
-  @ApiProperty({ example: 20 })
+  @ApiProperty({ example: 20, type: 'integer' })
   tamanhoPagina: number;
 
-  @ApiProperty({ example: 7 })
+  @ApiProperty({ example: 7, type: 'integer' })
   totalItens: number;
 
-  @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1, type: 'integer' })
   totalPaginas: number;
 }

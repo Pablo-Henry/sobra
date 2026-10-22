@@ -6,7 +6,7 @@ export class RespostaAutenticacaoDto {
   @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
   tokenAcesso: string;
 
-  @ApiProperty({ example: 3600, description: 'Segundos até expirar' })
+  @ApiProperty({ example: 3600, description: 'Segundos até expirar', type: 'integer' })
   expiraEm: number;
 
   @ApiProperty({ type: RespostaUsuarioDto })

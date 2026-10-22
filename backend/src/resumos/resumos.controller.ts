@@ -25,6 +25,7 @@ export class ResumosController {
   @ApiResponse({ status: 200, description: 'Resumo mensal', type: ResumoMensalDto })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   mensal(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroMesDto) {
     return this.resumosService.mensal(usuarioId, filtro.mes, filtro.ano);
   }
@@ -38,6 +39,7 @@ export class ResumosController {
   })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   porCategoria(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroCategoriasResumoDto) {
     return this.resumosService.porCategoria(usuarioId, filtro.mes, filtro.ano, filtro.tipo);
   }
@@ -47,6 +49,7 @@ export class ResumosController {
   @ApiResponse({ status: 200, description: 'Resumo anual', type: ResumoAnualDto })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   anual(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroAnoDto) {
     return this.resumosService.anual(usuarioId, filtro.ano);
   }
@@ -56,6 +59,7 @@ export class ResumosController {
   @ApiResponse({ status: 200, description: 'Totais por ano', type: [TotalAnoDto] })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos', type: ErroDto })
   @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   comparativoAnos(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroComparativoDto) {
     let quantidade = QUANTIDADE_PADRAO_COMPARATIVO;
     if (filtro.quantidade !== undefined) {

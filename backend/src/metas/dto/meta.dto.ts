@@ -8,13 +8,17 @@ export class MetaDto {
   @ApiProperty({ example: 'Viagem para o Nordeste' })
   nome: string;
 
-  @ApiProperty({ example: 500000 })
+  @ApiProperty({ example: 500000, type: 'integer' })
   valorAlvoEmCentavos: number;
 
-  @ApiProperty({ example: '2027-07-01', nullable: true, type: String })
+  @ApiProperty({ example: '2027-07-01', nullable: true, type: String, format: 'date' })
   prazo: string | null;
 
-  @ApiProperty({ example: 360000, description: 'Soma das sobras positivas desde o mês de criação' })
+  @ApiProperty({
+    example: 360000,
+    description: 'Soma das sobras positivas desde o mês de criação',
+    type: 'integer',
+  })
   valorAcumuladoEmCentavos: number;
 
   @ApiProperty({ example: 72, minimum: 0, maximum: 100 })
@@ -23,6 +27,6 @@ export class MetaDto {
   @ApiProperty({ example: false })
   atingida: boolean;
 
-  @ApiProperty()
+  @ApiProperty({ format: 'date-time' })
   criadoEm: string;
 }

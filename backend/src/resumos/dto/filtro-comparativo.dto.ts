@@ -4,7 +4,13 @@ import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { MENSAGENS_CAMPO } from '../../comum/mensagens';
 
 export class FiltroComparativoDto {
-  @ApiPropertyOptional({ example: 3, description: 'Quantidade de anos, de 1 a 5 (padrão 3)' })
+  @ApiPropertyOptional({
+    example: 3,
+    description: 'Quantidade de anos, de 1 a 5 (padrão 3)',
+    type: 'integer',
+    minimum: 1,
+    maximum: 5,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: MENSAGENS_CAMPO.quantidadeAnos })

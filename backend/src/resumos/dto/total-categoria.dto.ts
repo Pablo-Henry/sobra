@@ -6,6 +6,6 @@ export class TotalCategoriaDto {
   @ApiProperty({ type: CategoriaDto })
   categoria: CategoriaDto;
 
-  @ApiProperty({ example: 120000 })
+  @ApiProperty({ example: 120000, type: 'integer' })
   totalEmCentavos: number;
 }
