@@ -1,0 +1,28 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+// Espelha o schema Meta do openapi.yaml
+export class MetaDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ example: 'Viagem para o Nordeste' })
+  nome: string;
+
+  @ApiProperty({ example: 500000 })
+  valorAlvoEmCentavos: number;
+
+  @ApiProperty({ example: '2027-07-01', nullable: true, type: String })
+  prazo: string | null;
+
+  @ApiProperty({ example: 360000, description: 'Soma das sobras positivas desde o mês de criação' })
+  valorAcumuladoEmCentavos: number;
+
+  @ApiProperty({ example: 72, minimum: 0, maximum: 100 })
+  progresso: number;
+
+  @ApiProperty({ example: false })
+  atingida: boolean;
+
+  @ApiProperty()
+  criadoEm: string;
+}

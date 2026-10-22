@@ -9,6 +9,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { LancamentosModule } from './lancamentos/lancamentos.module';
 import { ResumosModule } from './resumos/resumos.module';
+import { MetasModule } from './metas/metas.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ResumosModule } from './resumos/resumos.module';
     CategoriasModule,
     LancamentosModule,
     ResumosModule,
+    MetasModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
