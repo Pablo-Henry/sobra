@@ -51,6 +51,14 @@ A API sobe em `http://localhost:3000/api`.
 
 ### Testes do back-end
 
+Os testes end-to-end usam um arquivo `.env.test` próprio (não versionado, igual ao `.env`), para rodar contra o banco `sobra_teste` sem tocar no banco de desenvolvimento. Antes de rodar `test:e2e` pela primeira vez:
+
+```bash
+cp .env.test.exemplo .env.test
+```
+
+Confira em `.env.test` se `DATABASE_URL` aponta para o banco `sobra_teste` criado no passo 1 (não para `sobra`) e troque `JWT_SEGREDO` por um valor aleatório (pode reusar o mesmo do `.env` principal).
+
 ```bash
 npx tsc --noEmit      # checagem de tipos
 npm run test          # testes unitários
