@@ -46,7 +46,12 @@ describe('Resumos (e2e)', () => {
   });
 
   afterAll(async () => {
-    await limparUsuariosTeste('teste.resumo@exemplo.com');
+    // Limpa aqui (não dentro de cada "it") para a limpeza rodar mesmo se alguma asserção falhar antes.
+    await limparUsuariosTeste(
+      'teste.resumo@exemplo.com',
+      'teste.resumo-outro@exemplo.com',
+      'teste.resumo-guardado-outro@exemplo.com',
+    );
     await app.close();
   });
 
@@ -162,7 +167,6 @@ describe('Resumos (e2e)', () => {
     expect(resposta.status).toBe(200);
     expect(resposta.body.totalEntradas).toBe(0);
     expect(resposta.body.totalSaidas).toBe(0);
-    await limparUsuariosTeste('teste.resumo-outro@exemplo.com');
   });
 
   describe('valor guardado manual (mês/ano)', () => {
@@ -284,7 +288,6 @@ describe('Resumos (e2e)', () => {
         .get('/api/resumos/mensal?mes=11&ano=2026')
         .set('Authorization', `Bearer ${token}`);
       expect(respostaA.body.valorGuardadoEmCentavos).toBe(200000);
-      await limparUsuariosTeste('teste.resumo-guardado-outro@exemplo.com');
     });
 
     it('sem autenticação retorna 401', async () => {
