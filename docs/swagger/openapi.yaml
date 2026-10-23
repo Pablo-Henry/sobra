@@ -354,6 +354,36 @@ paths:
         '500':
           $ref: '#/components/responses/ErroInterno'
 
+  /resumos/mensal/guardado:
+    put:
+      tags: [Resumos]
+      summary: Registrar quanto guardou no mês (substitui o valor anterior)
+      description: |
+        Valor único editável por mês (não soma, substitui). Independente do aporte da meta.
+        Alimenta o card "Guarde 30%" do Painel.
+      parameters:
+        - $ref: '#/components/parameters/Mes'
+        - $ref: '#/components/parameters/Ano'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrarValorGuardadoDto'
+      responses:
+        '200':
+          description: Resumo mensal atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumoMensal'
+        '400':
+          $ref: '#/components/responses/ErroValidacao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErroInterno'
+
   /resumos/mensal/categorias:
     get:
       tags: [Resumos]
@@ -964,9 +994,35 @@ components:
           type: integer
           example: 1
 
+    RegistrarValorGuardadoDto:
+      type: object
+      additionalProperties: false
+      required: [valorEmCentavos]
+      properties:
+        valorEmCentavos:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+          description: 0 (nada guardado) a 1.000.000.000. Substitui o valor do mês, não soma.
+          example: 150000
+
     ResumoMensal:
       type: object
-      required: [mes, ano, totalEntradas, totalSaidas, sobra, salario, valorSugerido, percentualGuardado, situacao]
+      required:
+        [
+          mes,
+          ano,
+          totalEntradas,
+          totalSaidas,
+          sobra,
+          salario,
+          valorSugerido,
+          percentualGuardado,
+          situacao,
+          valorGuardadoEmCentavos,
+          percentualGuardadoManual,
+          situacaoGuardado,
+        ]
       properties:
         mes:
           type: integer
@@ -995,6 +1051,16 @@ components:
           description: sobra ÷ salário × 100, com 1 casa decimal
           example: 27.8
         situacao:
+          $ref: '#/components/schemas/SituacaoSobra'
+        valorGuardadoEmCentavos:
+          type: integer
+          description: Valor registrado manualmente pelo usuário neste mês (0 se não houver registro)
+          example: 150000
+        percentualGuardadoManual:
+          type: number
+          description: valorGuardadoEmCentavos ÷ salário × 100, com 1 casa decimal
+          example: 30
+        situacaoGuardado:
           $ref: '#/components/schemas/SituacaoSobra'
 
     TotalCategoria:

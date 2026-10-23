@@ -29,4 +29,13 @@ export class ResumoMensalDto {
 
   @ApiProperty({ enum: ['NEGATIVA', 'ABAIXO_DA_META', 'META_ATINGIDA'] })
   situacao: SituacaoSobra;
+
+  @ApiProperty({ example: 150000, description: 'Valor registrado manualmente pelo usuário neste mês', type: 'integer' })
+  valorGuardadoEmCentavos: number;
+
+  @ApiProperty({ example: 30, description: 'valorGuardadoEmCentavos ÷ salário × 100, com 1 casa decimal' })
+  percentualGuardadoManual: number;
+
+  @ApiProperty({ enum: ['NEGATIVA', 'ABAIXO_DA_META', 'META_ATINGIDA'] })
+  situacaoGuardado: SituacaoSobra;
 }

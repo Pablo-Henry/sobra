@@ -45,18 +45,53 @@ export class ResumosService {
       }
     }
 
+    const valorGuardado = await this.prisma.valorGuardado.findUnique({
+      where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
+    });
+    return this.montarResumoMensal(usuario.salarioEmCentavos, mes, ano, totalEntradas, totalSaidas, valorGuardado);
+  }
+
+  // RN07: registra/substitui o valor guardado do mês do usuário logado e devolve o resumo atualizado
+  async registrarValorGuardado(usuarioId: string, mes: number, ano: number, valorEmCentavos: number) {
+    this.validarAno(ano);
+    await this.prisma.valorGuardado.upsert({
+      where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
+      create: { usuarioId, mes, ano, valorEmCentavos },
+      update: { valorEmCentavos },
+    });
+    return this.mensal(usuarioId, mes, ano);
+  }
+
+  // Monta o card "Sobra do mês" (automático) e o card "Guarde 30%" (manual), um não interfere no outro
+  private montarResumoMensal(
+    salario: number,
+    mes: number,
+    ano: number,
+    totalEntradas: number,
+    totalSaidas: number,
+    valorGuardado: { valorEmCentavos: number } | null,
+  ) {
     const sobra = totalEntradas - totalSaidas;
-    const valorSugerido = calcularValorSugerido(usuario.salarioEmCentavos);
+    const valorSugerido = calcularValorSugerido(salario);
+
+    let valorGuardadoEmCentavos = 0;
+    if (valorGuardado) {
+      valorGuardadoEmCentavos = valorGuardado.valorEmCentavos;
+    }
+
     return {
       mes,
       ano,
       totalEntradas,
       totalSaidas,
       sobra,
-      salario: usuario.salarioEmCentavos,
+      salario,
       valorSugerido,
-      percentualGuardado: calcularPercentualGuardado(sobra, usuario.salarioEmCentavos),
+      percentualGuardado: calcularPercentualGuardado(sobra, salario),
       situacao: definirSituacaoSobra(sobra, valorSugerido),
+      valorGuardadoEmCentavos,
+      percentualGuardadoManual: calcularPercentualGuardado(valorGuardadoEmCentavos, salario),
+      situacaoGuardado: definirSituacaoSobra(valorGuardadoEmCentavos, valorSugerido),
     };
   }
 

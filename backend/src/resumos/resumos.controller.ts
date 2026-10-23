@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UsuarioAtual } from '../comum/decorators/usuario-atual.decorator';
 import { ErroDto } from '../comum/swagger/erro.dto';
@@ -6,6 +6,7 @@ import { FiltroAnoDto } from './dto/filtro-ano.dto';
 import { FiltroCategoriasResumoDto } from './dto/filtro-categorias-resumo.dto';
 import { FiltroComparativoDto } from './dto/filtro-comparativo.dto';
 import { FiltroMesDto } from './dto/filtro-mes.dto';
+import { RegistrarValorGuardadoDto } from './dto/registrar-valor-guardado.dto';
 import { ResumoAnualDto } from './dto/resumo-anual.dto';
 import { ResumoMensalDto } from './dto/resumo-mensal.dto';
 import { TotalAnoDto } from './dto/total-ano.dto';
@@ -28,6 +29,20 @@ export class ResumosController {
   @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   mensal(@UsuarioAtual() usuarioId: string, @Query() filtro: FiltroMesDto) {
     return this.resumosService.mensal(usuarioId, filtro.mes, filtro.ano);
+  }
+
+  @Put('mensal/guardado')
+  @ApiOperation({ summary: 'Registrar quanto guardou no mês (substitui o valor anterior)' })
+  @ApiResponse({ status: 200, description: 'Resumo mensal atualizado', type: ResumoMensalDto })
+  @ApiResponse({ status: 400, description: 'Dados ou parâmetros inválidos', type: ErroDto })
+  @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
+  registrarValorGuardado(
+    @UsuarioAtual() usuarioId: string,
+    @Query() filtro: FiltroMesDto,
+    @Body() dados: RegistrarValorGuardadoDto,
+  ) {
+    return this.resumosService.registrarValorGuardado(usuarioId, filtro.mes, filtro.ano, dados.valorEmCentavos);
   }
 
   @Get('mensal/categorias')

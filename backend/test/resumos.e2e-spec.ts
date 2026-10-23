@@ -65,6 +65,9 @@ describe('Resumos (e2e)', () => {
       valorSugerido: 150000,
       percentualGuardado: 23.8,
       situacao: 'ABAIXO_DA_META',
+      valorGuardadoEmCentavos: 0,
+      percentualGuardadoManual: 0,
+      situacaoGuardado: 'ABAIXO_DA_META',
     });
   });
 
@@ -160,5 +163,135 @@ describe('Resumos (e2e)', () => {
     expect(resposta.body.totalEntradas).toBe(0);
     expect(resposta.body.totalSaidas).toBe(0);
     await limparUsuariosTeste('teste.resumo-outro@exemplo.com');
+  });
+
+  describe('valor guardado manual (mês/ano)', () => {
+    it('registra o valor guardado de um mês novo', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=5&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 100000 });
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(100000);
+      expect(resposta.body.percentualGuardadoManual).toBe(20);
+      expect(resposta.body.situacaoGuardado).toBe('ABAIXO_DA_META');
+    });
+
+    it('registrar de novo no mesmo mês substitui o valor, não soma', async () => {
+      await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=6&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 100000 });
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=6&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 70000 });
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(70000);
+    });
+
+    it('GET /resumos/mensal reflete o valor registrado nos 3 campos novos', async () => {
+      await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=7&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 150000 });
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=7&ano=2026')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(150000);
+      expect(resposta.body.percentualGuardadoManual).toBe(30);
+      expect(resposta.body.situacaoGuardado).toBe('META_ATINGIDA');
+    });
+
+    it('mês sem registro vem com valorGuardadoEmCentavos zerado', async () => {
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=8&ano=2026')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(0);
+      expect(resposta.body.percentualGuardadoManual).toBe(0);
+    });
+
+    it('não influencia os campos automáticos de sobra (lançamentos continuam batendo sozinhos)', async () => {
+      await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=10&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 999000 });
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=10&ano=2026')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.totalEntradas).toBe(500000);
+      expect(resposta.body.totalSaidas).toBe(381000);
+      expect(resposta.body.sobra).toBe(119000);
+      expect(resposta.body.percentualGuardado).toBe(23.8);
+      expect(resposta.body.situacao).toBe('ABAIXO_DA_META');
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(999000);
+    });
+
+    it('recusa valor negativo', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: -100 });
+      expect(resposta.status).toBe(400);
+    });
+
+    it('recusa valor decimal', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 10.5 });
+      expect(resposta.status).toBe(400);
+    });
+
+    it('recusa valor em string', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 'abc' });
+      expect(resposta.status).toBe(400);
+    });
+
+    it('aceita zero (reset)', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 0 });
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(0);
+    });
+
+    it('RN07: usuário B não vê nem afeta o valor guardado do usuário A', async () => {
+      await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=11&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 200000 });
+
+      const outro = await cadastrarUsuarioTeste(app, 'resumo-guardado-outro', '15350946056');
+      const respostaOutroGet = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=11&ano=2026')
+        .set('Authorization', `Bearer ${outro.token}`);
+      expect(respostaOutroGet.body.valorGuardadoEmCentavos).toBe(0);
+
+      await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=11&ano=2026')
+        .set('Authorization', `Bearer ${outro.token}`)
+        .send({ valorEmCentavos: 1 });
+
+      const respostaA = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=11&ano=2026')
+        .set('Authorization', `Bearer ${token}`);
+      expect(respostaA.body.valorGuardadoEmCentavos).toBe(200000);
+      await limparUsuariosTeste('teste.resumo-guardado-outro@exemplo.com');
+    });
+
+    it('sem autenticação retorna 401', async () => {
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
+        .send({ valorEmCentavos: 1000 });
+      expect(resposta.status).toBe(401);
+    });
   });
 });
