@@ -27,6 +27,7 @@ model Usuario {
   lancamentos       Lancamento[]
   categorias        Categoria[]
   meta              Meta?
+  valoresGuardados  ValorGuardado[]
 }
 
 model Categoria {
@@ -55,6 +56,19 @@ model Lancamento {
   atualizadoEm    DateTime       @updatedAt
 
   @@index([usuarioId, tipo, data])
+}
+
+model ValorGuardado {
+  id              String   @id @default(uuid())
+  mes             Int
+  ano             Int
+  valorEmCentavos Int
+  usuarioId       String
+  usuario         Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  criadoEm        DateTime @default(now())
+  atualizadoEm    DateTime @updatedAt
+
+  @@unique([usuarioId, mes, ano])
 }
 
 model Meta {
