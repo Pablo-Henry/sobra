@@ -2,12 +2,13 @@ import { ResumoMensal } from '../../nucleo/modelos';
 import { formatarBrl } from './dinheiro';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 
-// Percentual da barra "Guarde 30%": sobra ÷ valorSugerido, limitado entre 0 e 100 (RN03).
+// Percentual da barra "Guarde 30%": vem pronto do back (percentualGuardadoManual),
+// mas limitamos entre 0 e 100 aqui para a barra nunca estourar visualmente.
 export function calcularPercentualGuarde30(resumo: ResumoMensal | null): number {
-  if (!resumo || resumo.valorSugerido <= 0) {
+  if (!resumo) {
     return 0;
   }
-  const percentual = (resumo.sobra / resumo.valorSugerido) * 100;
+  const percentual = resumo.percentualGuardadoManual;
   if (percentual < 0) {
     return 0;
   }
@@ -17,30 +18,28 @@ export function calcularPercentualGuarde30(resumo: ResumoMensal | null): number 
   return percentual;
 }
 
-// Classe extra da barra conforme a situação da sobra (RN04): âmbar abaixo da meta, vermelha negativa.
+// Classe extra da barra conforme a situação do valor guardado manualmente (RN04).
 export function calcularClasseBarraGuarde30(resumo: ResumoMensal | null): string {
   if (!resumo) {
     return '';
   }
-  if (resumo.situacao === 'NEGATIVA') {
+  if (resumo.situacaoGuardado === 'NEGATIVA') {
     return 'barra-progresso--perigo';
   }
-  if (resumo.situacao === 'ABAIXO_DA_META') {
+  if (resumo.situacaoGuardado === 'ABAIXO_DA_META') {
     return 'barra-progresso--alerta';
   }
   return '';
 }
 
-// Alerta informativo da §10.4: só aparece com sobra negativa ou abaixo dos 30%.
+// Alerta informativo da §10.4: só aparece quando o valor guardado ainda está abaixo dos 30%.
+// NEGATIVA não ocorre na prática aqui (valorGuardadoEmCentavos nunca é negativo), mas o tipo existe.
 export function calcularTextoAlertaSobra(resumo: ResumoMensal | null): string {
   if (!resumo) {
     return '';
   }
-  if (resumo.situacao === 'NEGATIVA') {
-    return formatarMensagem(MENSAGENS.alertas.sobraNegativa, { valor: formatarBrl(Math.abs(resumo.sobra)) });
-  }
-  if (resumo.situacao === 'ABAIXO_DA_META') {
-    const falta = resumo.valorSugerido - resumo.sobra;
+  if (resumo.situacaoGuardado === 'ABAIXO_DA_META') {
+    const falta = resumo.valorSugerido - resumo.valorGuardadoEmCentavos;
     return formatarMensagem(MENSAGENS.alertas.sobraAbaixoDaMeta, { valor: formatarBrl(falta) });
   }
   return '';
@@ -48,8 +47,8 @@ export function calcularTextoAlertaSobra(resumo: ResumoMensal | null): string {
 
 // Mensagem de incentivo da §10.4: só aparece quando a meta de 30% já foi batida (RN04).
 export function calcularTextoIncentivoSobra(resumo: ResumoMensal | null): string {
-  if (!resumo || resumo.situacao !== 'META_ATINGIDA') {
+  if (!resumo || resumo.situacaoGuardado !== 'META_ATINGIDA') {
     return '';
   }
-  return formatarMensagem(MENSAGENS.incentivos.metaDe30Atingida, { valor: formatarBrl(resumo.sobra) });
+  return formatarMensagem(MENSAGENS.incentivos.metaDe30Atingida, { valor: formatarBrl(resumo.valorGuardadoEmCentavos) });
 }

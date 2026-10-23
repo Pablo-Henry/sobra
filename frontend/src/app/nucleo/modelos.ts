@@ -54,6 +54,10 @@ export interface ResumoMensal {
   valorSugerido: number;
   percentualGuardado: number;
   situacao: SituacaoSobra;
+  // Valor único registrado manualmente pelo usuário neste mês (RN revista: substitui, não soma).
+  valorGuardadoEmCentavos: number;
+  percentualGuardadoManual: number;
+  situacaoGuardado: SituacaoSobra;
 }
 
 export interface TotalCategoria {
@@ -189,4 +193,9 @@ export interface AporteMetaDto {
 // Resposta de POST /metas/aporte: a Meta atualizada mais o aviso de conquista
 export interface AporteMetaResposta extends Meta {
   atingidaAgora: boolean;
+}
+
+// Corpo enviado em PUT /resumos/mensal/guardado
+export interface RegistrarValorGuardadoDto {
+  valorEmCentavos: number;
 }

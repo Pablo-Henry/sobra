@@ -130,6 +130,12 @@
   background: color-mix(in srgb, var(--cor-primaria) 16%, transparent);
 }
 
+.painel__guarde30-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--espaco-4);
+}
+
 .painel__meta-conteudo {
   display: flex;
   flex-wrap: wrap;

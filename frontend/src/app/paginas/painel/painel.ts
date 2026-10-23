@@ -18,6 +18,7 @@ import {
 } from '../../compartilhado/utilitarios/guarde-30';
 import { houveMetaAtingidaAgora } from '../../compartilhado/utilitarios/meta-atingida';
 import { obterTipoToastAporteMeta } from '../../compartilhado/utilitarios/aporte-meta';
+import { obterRotuloBotaoValorGuardado, obterTipoToastValorGuardado } from '../../compartilhado/utilitarios/valor-guardado';
 import { MoedaBrlPipe } from '../../compartilhado/pipes/moeda-brl.pipe';
 import { CartaoResumo } from '../../compartilhado/componentes/cartao-resumo/cartao-resumo';
 import { AnelProgresso } from '../../compartilhado/componentes/anel-progresso/anel-progresso';
@@ -28,6 +29,7 @@ import { ListaLancamentos } from './lista-lancamentos/lista-lancamentos';
 import { FormularioLancamento, LancamentoSalvo } from './formulario-lancamento/formulario-lancamento';
 import { FormularioMeta } from './formulario-meta/formulario-meta';
 import { FormularioAporteMeta } from './formulario-aporte-meta/formulario-aporte-meta';
+import { FormularioValorGuardado } from './formulario-valor-guardado/formulario-valor-guardado';
 
 type EstadoBloco = 'carregando' | 'pronto' | 'erro';
 type EstadoListaBloco = 'carregando' | 'pronto' | 'vazio' | 'erro';
@@ -53,6 +55,7 @@ const NOMES_MESES_MINUSCULOS = [
     FormularioLancamento,
     FormularioMeta,
     FormularioAporteMeta,
+    FormularioValorGuardado,
   ],
   templateUrl: './painel.html',
   styleUrl: './painel.css',
@@ -67,6 +70,7 @@ export class Painel implements OnDestroy {
   private readonly formularioLancamento = viewChild.required(FormularioLancamento);
   private readonly formularioMeta = viewChild.required(FormularioMeta);
   private readonly formularioAporteMeta = viewChild.required(FormularioAporteMeta);
+  private readonly formularioValorGuardado = viewChild.required(FormularioValorGuardado);
   private readonly elementoAnelMeta = viewChild<ElementRef<HTMLElement>>('anelMeta');
   private readonly elementoCartoes = viewChild<ElementRef<HTMLElement>>('listaCartoes');
 
@@ -106,6 +110,15 @@ export class Painel implements OnDestroy {
   protected readonly classeBarraGuarde30 = computed(() => calcularClasseBarraGuarde30(this.resumo()));
   protected readonly textoAlertaSobra = computed(() => calcularTextoAlertaSobra(this.resumo()));
   protected readonly textoIncentivoSobra = computed(() => calcularTextoIncentivoSobra(this.resumo()));
+
+  // "Registrar" na primeira vez, "Editar" quando já existe valor guardado registrado no mês.
+  protected readonly rotuloBotaoValorGuardado = computed(() => {
+    const resumoAtual = this.resumo();
+    if (!resumoAtual) {
+      return obterRotuloBotaoValorGuardado(0);
+    }
+    return obterRotuloBotaoValorGuardado(resumoAtual.valorGuardadoEmCentavos);
+  });
 
   private contextoAnimacao?: gsap.Context;
 
@@ -216,6 +229,36 @@ export class Painel implements OnDestroy {
   protected aoSalvarMeta(metaSalva: Meta): void {
     this.notificacao.sucesso(formatarMensagem(MENSAGENS.sucesso.salvarMeta, { nome: metaSalva.nome }));
     this.aplicarMetaRecarregada(metaSalva);
+  }
+
+  protected abrirRegistrarValorGuardado(): void {
+    const resumoAtual = this.resumo();
+    if (!resumoAtual) {
+      return;
+    }
+    this.formularioValorGuardado().abrir(resumoAtual);
+  }
+
+  // Compara a situação antes/depois para decidir o toast: celebração só quando a meta de 30%
+  // acabou de ser batida agora, igual à ideia do aporte da meta (mas calculado aqui, pois a API
+  // de /resumos/mensal/guardado não manda um "atingidaAgora" pronto.
+  protected aoAtualizarValorGuardado(resumoAtualizado: ResumoMensal): void {
+    const situacaoAntes = this.resumo()?.situacaoGuardado ?? 'ABAIXO_DA_META';
+    this.resumo.set(resumoAtualizado);
+    this.estadoResumo.set('pronto');
+    if (obterTipoToastValorGuardado(situacaoAntes, resumoAtualizado.situacaoGuardado) === 'celebracao') {
+      this.notificacao.sucesso(
+        formatarMensagem(MENSAGENS.sucesso.metaDe30AtingidaManual, {
+          valor: formatarBrl(resumoAtualizado.valorGuardadoEmCentavos),
+        }),
+      );
+      return;
+    }
+    this.notificacao.sucesso(
+      formatarMensagem(MENSAGENS.sucesso.registrarValorGuardado, {
+        valor: formatarBrl(resumoAtualizado.valorGuardadoEmCentavos),
+      }),
+    );
   }
 
   protected abrirGuardarValorMeta(): void {

@@ -1,0 +1,38 @@
+<dialog
+  #dialogo
+  class="modal-formulario"
+  (cancel)="aoCancelarNativo($event)"
+  aria-labelledby="titulo-formulario-valor-guardado"
+>
+  <form class="modal-formulario__conteudo" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="modal-formulario__cabecalho">
+      <h2 id="titulo-formulario-valor-guardado">{{ titulo() }}</h2>
+      <button type="button" class="botao-icone" aria-label="Fechar" (click)="pedirFechamento()">
+        <lucide-icon [img]="iconeFechar" [size]="18" aria-hidden="true" />
+      </button>
+    </header>
+
+    <div class="campo">
+      <label class="form-label" for="campo-valor-guardado">Quanto você guardou este mês?</label>
+      <input
+        id="campo-valor-guardado"
+        type="text"
+        class="form-control"
+        formControlName="valor"
+        mask="separator.2"
+        prefix="R$ "
+        inputmode="decimal"
+        aria-describedby="campo-valor-guardado-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.valor" [mensagens]="mensagensValor" idCampo="campo-valor-guardado" />
+      <p class="campo__ajuda">Este valor substitui o que já estiver registrado para este mês.</p>
+    </div>
+
+    <div class="modal-formulario__acoes">
+      <button type="button" class="btn btn-secundario" (click)="pedirFechamento()">Cancelar</button>
+      <button id="botao-salvar-valor-guardado" type="submit" class="btn btn-primario" [disabled]="enviando()">
+        {{ titulo() }}
+      </button>
+    </div>
+  </form>
+</dialog>

@@ -62,7 +62,7 @@
     } @else if (resumo(); as r) {
       <p class="painel__guarde30-texto">
         Sugerimos guardar <strong>{{ r.valorSugerido | moedaBrl }}</strong> este mês.
-        Você já guardou <strong>{{ r.sobra | moedaBrl }}</strong>.
+        Você já guardou <strong>{{ r.valorGuardadoEmCentavos | moedaBrl }}</strong>.
       </p>
       <div
         class="barra-progresso"
@@ -80,6 +80,16 @@
       } @else if (textoIncentivoSobra()) {
         <p class="painel__alerta painel__alerta--positivo" role="status">{{ textoIncentivoSobra() }}</p>
       }
+      <div class="painel__guarde30-acoes">
+        <button
+          id="botao-registrar-valor-guardado"
+          type="button"
+          class="btn btn-secundario"
+          (click)="abrirRegistrarValorGuardado()"
+        >
+          {{ rotuloBotaoValorGuardado() }}
+        </button>
+      </div>
     }
   </section>
 
@@ -156,3 +166,4 @@
 <app-formulario-lancamento (salvo)="aoSalvarLancamento($event)" />
 <app-formulario-meta (salvo)="aoSalvarMeta($event)" />
 <app-formulario-aporte-meta (aportado)="aoAportarMeta($event)" />
+<app-formulario-valor-guardado (atualizado)="aoAtualizarValorGuardado($event)" />

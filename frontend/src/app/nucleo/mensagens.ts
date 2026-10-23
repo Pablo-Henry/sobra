@@ -49,6 +49,8 @@ export const MENSAGENS = {
     metaAtingida: 'Parabéns! Você atingiu a meta "{nome}".',
     removerMeta: 'Meta removida.',
     guardarValorMeta: 'Valor guardado! Você já tem {valor} guardado para esta meta.',
+    registrarValorGuardado: 'Valor guardado atualizado: {valor} este mês.',
+    metaDe30AtingidaManual: 'Parabéns! Você bateu os 30% guardados este mês, com {valor}.',
     criarCategoria: 'Categoria "{nome}" criada.',
     excluirCategoria: 'Categoria excluída.',
   },
@@ -62,6 +64,8 @@ export const MENSAGENS = {
   confirmacoes: {
     tituloGuardarValorMeta: 'Guardar valor na meta?',
     mensagemGuardarValorMeta: 'Você está guardando {valor} para "{nomeMeta}".',
+    tituloAtualizarValorGuardado: 'Atualizar valor guardado?',
+    mensagemAtualizarValorGuardado: 'Você guardou {valor} este mês.',
   },
 };
 
