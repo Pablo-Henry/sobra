@@ -58,11 +58,12 @@ model Lancamento {
 }
 
 model Meta {
-  id                  String    @id @default(uuid())
-  nome                String    @db.VarChar(60)
-  valorAlvoEmCentavos Int
-  prazo               DateTime? @db.Date
-  usuarioId           String    @unique
-  usuario             Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  criadoEm            DateTime  @default(now())
+  id                       String    @id @default(uuid())
+  nome                     String    @db.VarChar(60)
+  valorAlvoEmCentavos      Int
+  valorAcumuladoEmCentavos Int       @default(0)
+  prazo                    DateTime? @db.Date
+  usuarioId                String    @unique
+  usuario                  Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  criadoEm                 DateTime  @default(now())
 }
