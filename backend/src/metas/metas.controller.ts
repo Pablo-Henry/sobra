@@ -1,15 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, Put, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Post, Put, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiExtraModels, ApiOperation, ApiResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { UsuarioAtual } from '../comum/decorators/usuario-atual.decorator';
 import { ErroDto } from '../comum/swagger/erro.dto';
-import { MetaDto } from './dto/meta.dto';
+import { AporteMetaDto } from './dto/aporte-meta.dto';
+import { AporteMetaRespostaDto, MetaDto } from './dto/meta.dto';
 import { SalvarMetaDto } from './dto/salvar-meta.dto';
 import { MetasService } from './metas.service';
 
 @ApiTags('Metas')
 @ApiBearerAuth()
-@ApiExtraModels(MetaDto)
+@ApiExtraModels(MetaDto, AporteMetaRespostaDto)
 @Controller('metas')
 export class MetasController {
   constructor(private readonly metasService: MetasService) {}
@@ -47,5 +48,16 @@ export class MetasController {
   @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
   remover(@UsuarioAtual() usuarioId: string) {
     return this.metasService.remover(usuarioId);
+  }
+
+  @Post('aporte')
+  @ApiOperation({ summary: 'Registrar aporte manual na meta' })
+  @ApiResponse({ status: 201, description: 'Aporte registrado', type: AporteMetaRespostaDto })
+  @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
+  @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 404, description: 'Meta não encontrada', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
+  aportar(@UsuarioAtual() usuarioId: string, @Body() dados: AporteMetaDto) {
+    return this.metasService.aportar(usuarioId, dados);
   }
 }

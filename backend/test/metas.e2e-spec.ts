@@ -68,24 +68,95 @@ describe('Metas (e2e)', () => {
     expect(deB.body).toBeNull();
   });
 
-  it('substitui a meta existente e o progresso recomeça', async () => {
-    const primeira = await request(app.getHttpServer())
-      .put('/api/metas')
-      .set('Authorization', `Bearer ${tokenA}`)
-      .send({ nome: 'Viagem', valorAlvoEmCentavos: 500000 });
-    const criadoEmAntigo = primeira.body.criadoEm;
+  it('aporte manual incrementa o valor acumulado e atualiza o progresso', async () => {
+    const servidor = app.getHttpServer();
+    const cabecalho = { Authorization: `Bearer ${tokenA}` };
 
-    // Empurra a meta para o passado para simular progresso acumulado
-    await prisma.meta.update({
-      where: { id: primeira.body.id },
-      data: { criadoEm: new Date('2026-08-01T00:00:00.000Z') },
-    });
-    const comProgresso = await request(app.getHttpServer()).get('/api/metas').set('Authorization', `Bearer ${tokenA}`);
-    expect(comProgresso.body.criadoEm).not.toBe(criadoEmAntigo);
+    await request(servidor).put('/api/metas').set(cabecalho).send({ nome: 'Viagem', valorAlvoEmCentavos: 500000 });
 
-    const substituida = await request(app.getHttpServer())
+    const primeiroAporte = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 150000 });
+    expect(primeiroAporte.status).toBe(201);
+    expect(primeiroAporte.body.valorAcumuladoEmCentavos).toBe(150000);
+    expect(primeiroAporte.body.progresso).toBe(30);
+    expect(primeiroAporte.body.atingida).toBe(false);
+    expect(primeiroAporte.body.atingidaAgora).toBe(false);
+
+    const segundoAporte = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 100000 });
+    expect(segundoAporte.status).toBe(201);
+    expect(segundoAporte.body.valorAcumuladoEmCentavos).toBe(250000);
+    expect(segundoAporte.body.progresso).toBe(50);
+
+    const consultada = await request(servidor).get('/api/metas').set(cabecalho);
+    expect(consultada.body.valorAcumuladoEmCentavos).toBe(250000);
+  });
+
+  it('aporte que atinge 100% marca atingidaAgora como true só na vez que atinge', async () => {
+    const servidor = app.getHttpServer();
+    const cabecalho = { Authorization: `Bearer ${tokenA}` };
+
+    await request(servidor).put('/api/metas').set(cabecalho).send({ nome: 'Carro', valorAlvoEmCentavos: 300000 });
+
+    const abaixoDaMeta = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 200000 });
+    expect(abaixoDaMeta.body.atingida).toBe(false);
+    expect(abaixoDaMeta.body.atingidaAgora).toBe(false);
+
+    const atingeAgora = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 100000 });
+    expect(atingeAgora.body.progresso).toBe(100);
+    expect(atingeAgora.body.atingida).toBe(true);
+    expect(atingeAgora.body.atingidaAgora).toBe(true);
+
+    // Aporte seguinte já estava atingida antes, então não é "agora"
+    const depoisDeAtingida = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 10000 });
+    expect(depoisDeAtingida.body.atingida).toBe(true);
+    expect(depoisDeAtingida.body.atingidaAgora).toBe(false);
+  });
+
+  it('recusa aporte em meta inexistente', async () => {
+    const semMeta = await request(app.getHttpServer())
+      .post('/api/metas/aporte')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ valorEmCentavos: 10000 });
+    expect(semMeta.status).toBe(404);
+    expect(semMeta.body.codigo).toBe('NAO_ENCONTRADO');
+  });
+
+  it('recusa aporte com valor zero, negativo ou decimal', async () => {
+    const servidor = app.getHttpServer();
+    const cabecalho = { Authorization: `Bearer ${tokenA}` };
+
+    const zero = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 0 });
+    expect(zero.status).toBe(400);
+
+    const negativo = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: -100 });
+    expect(negativo.status).toBe(400);
+
+    const decimal = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 10.5 });
+    expect(decimal.status).toBe(400);
+  });
+
+  it('isolamento RN07: aporte de um usuário não afeta a meta de outro', async () => {
+    const servidor = app.getHttpServer();
+    await request(servidor)
       .put('/api/metas')
-      .set('Authorization', `Bearer ${tokenA}`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ nome: 'Meta da B', valorAlvoEmCentavos: 400000 });
+
+    await request(servidor).post('/api/metas/aporte').set('Authorization', `Bearer ${tokenA}`).send({ valorEmCentavos: 50000 });
+
+    const metaDeB = await request(servidor).get('/api/metas').set('Authorization', `Bearer ${tokenB}`);
+    expect(metaDeB.body.valorAcumuladoEmCentavos).toBe(0);
+  });
+
+  it('substitui a meta existente e zera o valor acumulado', async () => {
+    const servidor = app.getHttpServer();
+    const cabecalho = { Authorization: `Bearer ${tokenA}` };
+
+    await request(servidor).put('/api/metas').set(cabecalho).send({ nome: 'Viagem', valorAlvoEmCentavos: 500000 });
+    await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 200000 });
+
+    const substituida = await request(servidor)
+      .put('/api/metas')
+      .set(cabecalho)
       .send({ nome: 'Carro novo', valorAlvoEmCentavos: 900000 });
     expect(substituida.status).toBe(200);
     expect(substituida.body.nome).toBe('Carro novo');
@@ -98,94 +169,5 @@ describe('Metas (e2e)', () => {
     expect(primeira.status).toBe(204);
     const segunda = await request(app.getHttpServer()).delete('/api/metas').set('Authorization', `Bearer ${tokenA}`);
     expect(segunda.status).toBe(404);
-  });
-
-  it('calcula o progresso somando só as sobras positivas desde a criação, contando mês negativo como 0', async () => {
-    const servidor = app.getHttpServer();
-    const cabecalho = { Authorization: `Bearer ${tokenA}` };
-    const entradas = await request(servidor).get('/api/categorias?tipo=ENTRADA').set(cabecalho);
-    const saidas = await request(servidor).get('/api/categorias?tipo=SAIDA').set(cabecalho);
-
-    // Agosto/2026: sobra positiva de 200000
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'ENTRADA',
-        descricao: 'Salário agosto',
-        valorEmCentavos: 300000,
-        data: '2026-08-05',
-        categoriaId: entradas.body[0].id,
-      });
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'SAIDA',
-        descricao: 'Contas agosto',
-        valorEmCentavos: 100000,
-        data: '2026-08-10',
-        categoriaId: saidas.body[0].id,
-      });
-
-    // Setembro/2026: sobra negativa de -300000 (conta como 0 no acumulado)
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'ENTRADA',
-        descricao: 'Salário setembro',
-        valorEmCentavos: 100000,
-        data: '2026-09-05',
-        categoriaId: entradas.body[0].id,
-      });
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'SAIDA',
-        descricao: 'Contas setembro',
-        valorEmCentavos: 400000,
-        data: '2026-09-10',
-        categoriaId: saidas.body[0].id,
-      });
-
-    // Mês atual (outubro/2026): sobra positiva de 50000
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'ENTRADA',
-        descricao: 'Salário outubro',
-        valorEmCentavos: 100000,
-        data: '2026-10-05',
-        categoriaId: entradas.body[0].id,
-      });
-    await request(servidor)
-      .post('/api/lancamentos')
-      .set(cabecalho)
-      .send({
-        tipo: 'SAIDA',
-        descricao: 'Contas outubro',
-        valorEmCentavos: 50000,
-        data: '2026-10-06',
-        categoriaId: saidas.body[0].id,
-      });
-
-    const criada = await request(servidor)
-      .put('/api/metas')
-      .set(cabecalho)
-      .send({ nome: 'Meta com progresso', valorAlvoEmCentavos: 400000 });
-    await prisma.meta.update({
-      where: { id: criada.body.id },
-      data: { criadoEm: new Date('2026-08-01T00:00:00.000Z') },
-    });
-
-    const resposta = await request(servidor).get('/api/metas').set(cabecalho);
-    expect(resposta.status).toBe(200);
-    // acumulado = 200000 (agosto) + 0 (setembro negativo) + 50000 (outubro) = 250000
-    expect(resposta.body.valorAcumuladoEmCentavos).toBe(250000);
-    expect(resposta.body.progresso).toBe(62.5);
-    expect(resposta.body.atingida).toBe(false);
   });
 });

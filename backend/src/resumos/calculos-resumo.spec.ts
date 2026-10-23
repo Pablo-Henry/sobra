@@ -1,6 +1,7 @@
 import {
   agruparPorMes,
   calcularPercentualGuardado,
+  calcularProgressoDoValor,
   calcularProgressoMeta,
   calcularValorSugerido,
   definirSituacaoSobra,
@@ -47,5 +48,12 @@ describe('calculos-resumo', () => {
       progresso: 100,
       atingida: true,
     });
+  });
+
+  it('progresso do valor acumulado (aporte manual) limita entre 0 e 100', () => {
+    expect(calcularProgressoDoValor(0, 500000)).toEqual({ progresso: 0, atingida: false });
+    expect(calcularProgressoDoValor(250000, 500000)).toEqual({ progresso: 50, atingida: false });
+    expect(calcularProgressoDoValor(500000, 500000)).toEqual({ progresso: 100, atingida: true });
+    expect(calcularProgressoDoValor(900000, 500000)).toEqual({ progresso: 100, atingida: true });
   });
 });

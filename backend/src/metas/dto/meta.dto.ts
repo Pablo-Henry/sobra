@@ -30,3 +30,12 @@ export class MetaDto {
   @ApiProperty({ format: 'date-time' })
   criadoEm: string;
 }
+
+// Resposta do aporte: igual à Meta, mas avisa o front se a meta acabou de ser atingida agora
+export class AporteMetaRespostaDto extends MetaDto {
+  @ApiProperty({
+    example: true,
+    description: 'true quando este aporte foi o que fez a meta chegar a 100% (estava abaixo antes)',
+  })
+  atingidaAgora: boolean;
+}

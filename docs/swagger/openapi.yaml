@@ -449,7 +449,7 @@ paths:
     put:
       tags: [Metas]
       summary: Criar ou substituir meta
-      description: Se já existir uma meta, ela é substituída e o progresso recomeça a partir do mês atual.
+      description: Se já existir uma meta, ela é substituída e o valor acumulado volta a zero.
       requestBody:
         required: true
         content:
@@ -475,6 +475,33 @@ paths:
       responses:
         '204':
           description: Meta removida
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErroInterno'
+
+  /metas/aporte:
+    post:
+      tags: [Metas]
+      summary: Registrar aporte manual na meta
+      description: Incrementa o valor acumulado da meta do usuário logado. O progresso agora é 100% manual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AporteMetaDto'
+      responses:
+        '201':
+          description: Aporte registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AporteMetaResposta'
+        '400':
+          $ref: '#/components/responses/ErroValidacao'
         '401':
           $ref: '#/components/responses/NaoAutenticado'
         '404':
@@ -1062,7 +1089,7 @@ components:
           example: '2027-07-01'
         valorAcumuladoEmCentavos:
           type: integer
-          description: Soma das sobras positivas desde o mês de criação
+          description: Valor guardado via aportes manuais (POST /metas/aporte)
           example: 360000
         progresso:
           type: number
@@ -1098,3 +1125,26 @@ components:
           format: date
           description: Opcional; se informado, precisa ser uma data futura
           example: '2027-07-01'
+
+    AporteMetaDto:
+      type: object
+      additionalProperties: false
+      required: [valorEmCentavos]
+      properties:
+        valorEmCentavos:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          example: 50000
+
+    AporteMetaResposta:
+      description: Meta atualizada após o aporte, com o aviso de se ela acabou de ser atingida
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          required: [atingidaAgora]
+          properties:
+            atingidaAgora:
+              type: boolean
+              description: true quando este aporte foi o que fez a meta chegar a 100% (estava abaixo antes)
+              example: true

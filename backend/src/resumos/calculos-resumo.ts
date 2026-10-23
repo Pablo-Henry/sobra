@@ -58,7 +58,24 @@ export function agruparPorMes(lancamentos: LancamentoResumido[]): TotalMes[] {
   return meses;
 }
 
+// Progresso da meta a partir do valor acumulado já persistido (aporte manual)
+export function calcularProgressoDoValor(
+  valorAcumulado: number,
+  valorAlvo: number,
+): { progresso: number; atingida: boolean } {
+  let progresso = Math.round((valorAcumulado / valorAlvo) * 1000) / 10;
+  if (progresso > 100) {
+    progresso = 100;
+  }
+  if (progresso < 0) {
+    progresso = 0;
+  }
+  return { progresso, atingida: valorAcumulado >= valorAlvo };
+}
+
 // Soma só os meses em que sobrou dinheiro (RN05)
+// Deprecated para Meta: o progresso agora vem do aporte manual (valorAcumuladoEmCentavos persistido).
+// Mantida para não quebrar nada que ainda a use; ver calcularProgressoDoValor para o novo fluxo.
 export function calcularProgressoMeta(
   sobrasMensais: number[],
   valorAlvo: number,
