@@ -7,7 +7,7 @@ import { LancamentosService } from '../../nucleo/servicos/lancamentos.service';
 import { MetasService } from '../../nucleo/servicos/metas.service';
 import { ConfirmacaoService } from '../../nucleo/servicos/confirmacao.service';
 import { NotificacaoService } from '../../nucleo/servicos/notificacao.service';
-import { Lancamento, Meta, PaginaLancamentos, ResumoMensal, TipoLancamento } from '../../nucleo/modelos';
+import { AporteMetaResposta, Lancamento, Meta, PaginaLancamentos, ResumoMensal, TipoLancamento } from '../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 import { formatarBrl } from '../../compartilhado/utilitarios/dinheiro';
 import {
@@ -17,6 +17,7 @@ import {
   calcularTextoIncentivoSobra,
 } from '../../compartilhado/utilitarios/guarde-30';
 import { houveMetaAtingidaAgora } from '../../compartilhado/utilitarios/meta-atingida';
+import { obterTipoToastAporteMeta } from '../../compartilhado/utilitarios/aporte-meta';
 import { MoedaBrlPipe } from '../../compartilhado/pipes/moeda-brl.pipe';
 import { CartaoResumo } from '../../compartilhado/componentes/cartao-resumo/cartao-resumo';
 import { AnelProgresso } from '../../compartilhado/componentes/anel-progresso/anel-progresso';
@@ -26,6 +27,7 @@ import { ToggleSegmentado } from '../../compartilhado/componentes/toggle-segment
 import { ListaLancamentos } from './lista-lancamentos/lista-lancamentos';
 import { FormularioLancamento, LancamentoSalvo } from './formulario-lancamento/formulario-lancamento';
 import { FormularioMeta } from './formulario-meta/formulario-meta';
+import { FormularioAporteMeta } from './formulario-aporte-meta/formulario-aporte-meta';
 
 type EstadoBloco = 'carregando' | 'pronto' | 'erro';
 type EstadoListaBloco = 'carregando' | 'pronto' | 'vazio' | 'erro';
@@ -50,6 +52,7 @@ const NOMES_MESES_MINUSCULOS = [
     ListaLancamentos,
     FormularioLancamento,
     FormularioMeta,
+    FormularioAporteMeta,
   ],
   templateUrl: './painel.html',
   styleUrl: './painel.css',
@@ -63,6 +66,7 @@ export class Painel implements OnDestroy {
 
   private readonly formularioLancamento = viewChild.required(FormularioLancamento);
   private readonly formularioMeta = viewChild.required(FormularioMeta);
+  private readonly formularioAporteMeta = viewChild.required(FormularioAporteMeta);
   private readonly elementoAnelMeta = viewChild<ElementRef<HTMLElement>>('anelMeta');
   private readonly elementoCartoes = viewChild<ElementRef<HTMLElement>>('listaCartoes');
 
@@ -157,16 +161,14 @@ export class Painel implements OnDestroy {
         this.notificacao.sucesso(MENSAGENS.sucesso.excluirLancamento);
         this.carregarResumo(this.mesSelecionado(), this.anoSelecionado());
         this.carregarLista(this.mesSelecionado(), this.anoSelecionado(), this.tipoVisivel(), 1, false);
-        // A sobra do mês mudou: a meta (RN05) também precisa recalcular o valor acumulado.
-        this.carregarMeta();
       },
     });
   }
 
-  // Depois de criar/editar: recarrega o resumo, a meta e a lista, e mostra o toast certo.
+  // Depois de criar/editar: recarrega o resumo e a lista, e mostra o toast certo.
+  // O valor acumulado da meta não depende mais dos lançamentos (progresso é 100% manual, via aporte).
   protected aoSalvarLancamento(evento: LancamentoSalvo): void {
     this.carregarLista(this.mesSelecionado(), this.anoSelecionado(), this.tipoVisivel(), 1, false);
-    this.carregarMeta();
     if (!evento.criado) {
       this.notificacao.sucesso(MENSAGENS.sucesso.editarLancamento);
       this.carregarResumo(this.mesSelecionado(), this.anoSelecionado());
@@ -214,6 +216,30 @@ export class Painel implements OnDestroy {
   protected aoSalvarMeta(metaSalva: Meta): void {
     this.notificacao.sucesso(formatarMensagem(MENSAGENS.sucesso.salvarMeta, { nome: metaSalva.nome }));
     this.aplicarMetaRecarregada(metaSalva);
+  }
+
+  protected abrirGuardarValorMeta(): void {
+    const metaAtual = this.meta();
+    if (!metaAtual) {
+      return;
+    }
+    this.formularioAporteMeta().abrir(metaAtual);
+  }
+
+  // A API já diz se este aporte foi o que atingiu a meta agora (atingidaAgora), então
+  // não precisamos comparar com o estado anterior aqui.
+  protected aoAportarMeta(resposta: AporteMetaResposta): void {
+    this.meta.set(resposta);
+    this.estadoMeta.set('pronto');
+    this.ultimaMetaAtingida = resposta.atingida;
+    if (obterTipoToastAporteMeta(resposta.atingidaAgora) === 'celebracao') {
+      this.notificacao.sucesso(formatarMensagem(MENSAGENS.sucesso.metaAtingida, { nome: resposta.nome }));
+      this.animarMetaAtingida();
+      return;
+    }
+    this.notificacao.sucesso(
+      formatarMensagem(MENSAGENS.sucesso.guardarValorMeta, { valor: formatarBrl(resposta.valorAcumuladoEmCentavos) }),
+    );
   }
 
   protected async removerMeta(): Promise<void> {

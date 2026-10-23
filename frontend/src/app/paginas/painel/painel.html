@@ -116,6 +116,7 @@
             <p class="painel__meta-prazo">Prazo: {{ formatarData(m.prazo) }}</p>
           }
           <div class="painel__meta-acoes">
+            <button id="botao-guardar-valor-meta" type="button" class="btn btn-primario" (click)="abrirGuardarValorMeta()">Guardar valor</button>
             <button id="botao-editar-meta" type="button" class="btn btn-secundario" (click)="abrirEditarMeta()">Editar</button>
             <button id="botao-remover-meta" type="button" class="btn btn-secundario" (click)="removerMeta()">Remover</button>
           </div>
@@ -154,3 +155,4 @@
 
 <app-formulario-lancamento (salvo)="aoSalvarLancamento($event)" />
 <app-formulario-meta (salvo)="aoSalvarMeta($event)" />
+<app-formulario-aporte-meta (aportado)="aoAportarMeta($event)" />

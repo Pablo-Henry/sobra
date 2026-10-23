@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Meta, SalvarMetaDto } from '../modelos';
+import { AporteMetaResposta, Meta, SalvarMetaDto } from '../modelos';
 
 // Chamadas HTTP do recurso /metas.
 @Injectable({ providedIn: 'root' })
@@ -20,5 +20,10 @@ export class MetasService {
 
   remover(): Observable<void> {
     return this.http.delete<void>(this.urlBase);
+  }
+
+  // Guarda um valor manual na meta (progresso não é mais automático, RN05 revista).
+  aportar(valorEmCentavos: number): Observable<AporteMetaResposta> {
+    return this.http.post<AporteMetaResposta>(`${this.urlBase}/aporte`, { valorEmCentavos });
   }
 }

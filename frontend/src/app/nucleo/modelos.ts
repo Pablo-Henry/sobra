@@ -180,3 +180,13 @@ export interface SalvarMetaDto {
   valorAlvoEmCentavos: number;
   prazo?: string | null;
 }
+
+// Corpo enviado em POST /metas/aporte
+export interface AporteMetaDto {
+  valorEmCentavos: number;
+}
+
+// Resposta de POST /metas/aporte: a Meta atualizada mais o aviso de conquista
+export interface AporteMetaResposta extends Meta {
+  atingidaAgora: boolean;
+}
