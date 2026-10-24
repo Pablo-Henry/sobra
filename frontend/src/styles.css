@@ -12,3 +12,14 @@ html, body {
   padding: 0;
   min-height: 100%;
 }
+
+/* lucide-icon é um elemento desconhecido pro navegador: por padrão vira "inline" e
+   herda a altura de linha do texto ao redor, o que desalinha o ícone do texto dentro
+   de linhas flex (ex: categoria com ícone + nome). Isso resolve pra todo uso no app. */
+lucide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}

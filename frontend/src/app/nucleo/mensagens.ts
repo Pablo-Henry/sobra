@@ -61,6 +61,10 @@ export const MENSAGENS = {
   incentivos: {
     metaDe30Atingida: 'Parabéns! Você já guardou {valor} este mês — mais que os 30% sugeridos.',
   },
+  sugestoes: {
+    guardarPorMesMeta: 'Guarde {valor}/mês para atingir a meta até {prazo}.',
+    guardarRestanteMeta: 'Guarde {valor} até {prazo} para fechar a meta.',
+  },
   confirmacoes: {
     tituloGuardarValorMeta: 'Guardar valor na meta?',
     mensagemGuardarValorMeta: 'Você está guardando {valor} para "{nomeMeta}".',

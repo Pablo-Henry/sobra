@@ -160,6 +160,18 @@
   margin: 0 0 var(--espaco-3);
 }
 
+/* Sugestão "guarde X/mês": destacada em cor de marca pra chamar atenção sem ser um alerta. */
+.painel__meta-sugestao {
+  display: inline-block;
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-input);
+  background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .painel__meta-acoes {
   display: flex;
   gap: var(--espaco-3);

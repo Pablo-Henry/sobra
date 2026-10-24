@@ -2,13 +2,21 @@ import { ResumoMensal } from '../../nucleo/modelos';
 import { formatarBrl } from './dinheiro';
 import { MENSAGENS, formatarMensagem } from '../../nucleo/mensagens';
 
-// Percentual da barra "Guarde 30%": vem pronto do back (percentualGuardadoManual),
-// mas limitamos entre 0 e 100 aqui para a barra nunca estourar visualmente.
+// Percentual da barra "Guarde 30%": é quanto do VALOR SUGERIDO (30% do salário) já foi
+// guardado, não quanto do salário (isso é o percentualGuardadoManual, usado em outro lugar).
+// Por isso a conta é valorGuardado ÷ valorSugerido, sempre limitada entre 0 e 100.
 export function calcularPercentualGuarde30(resumo: ResumoMensal | null): number {
   if (!resumo) {
     return 0;
   }
-  const percentual = resumo.percentualGuardadoManual;
+  if (resumo.valorSugerido === 0) {
+    // Sem valor sugerido (salário zerado) não dá para dividir. Já guardou algo? barra cheia.
+    if (resumo.valorGuardadoEmCentavos > 0) {
+      return 100;
+    }
+    return 0;
+  }
+  const percentual = (resumo.valorGuardadoEmCentavos / resumo.valorSugerido) * 100;
   if (percentual < 0) {
     return 0;
   }

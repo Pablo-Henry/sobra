@@ -17,6 +17,7 @@ import {
   calcularTextoIncentivoSobra,
 } from '../../compartilhado/utilitarios/guarde-30';
 import { houveMetaAtingidaAgora } from '../../compartilhado/utilitarios/meta-atingida';
+import { calcularTextoSugestaoMensalMeta } from '../../compartilhado/utilitarios/meta-sugestao';
 import { obterTipoToastAporteMeta } from '../../compartilhado/utilitarios/aporte-meta';
 import { obterRotuloBotaoValorGuardado, obterTipoToastValorGuardado } from '../../compartilhado/utilitarios/valor-guardado';
 import { MoedaBrlPipe } from '../../compartilhado/pipes/moeda-brl.pipe';
@@ -110,6 +111,11 @@ export class Painel implements OnDestroy {
   protected readonly classeBarraGuarde30 = computed(() => calcularClasseBarraGuarde30(this.resumo()));
   protected readonly textoAlertaSobra = computed(() => calcularTextoAlertaSobra(this.resumo()));
   protected readonly textoIncentivoSobra = computed(() => calcularTextoIncentivoSobra(this.resumo()));
+
+  // Sugestão de quanto guardar por mês pra bater o prazo da meta (quando ela tiver um).
+  protected readonly textoSugestaoMensalMeta = computed(() =>
+    calcularTextoSugestaoMensalMeta(this.meta(), new Date()),
+  );
 
   // "Registrar" na primeira vez, "Editar" quando já existe valor guardado registrado no mês.
   protected readonly rotuloBotaoValorGuardado = computed(() => {

@@ -30,15 +30,27 @@ describe('guarde-30', () => {
   });
 
   it('percentual: nunca fica negativo', () => {
-    expect(calcularPercentualGuarde30(resumo({ percentualGuardadoManual: -10 }))).toBe(0);
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: -10, valorSugerido: 150000 }))).toBe(0);
   });
 
-  it('percentual: fica limitado em 100', () => {
-    expect(calcularPercentualGuarde30(resumo({ percentualGuardadoManual: 150 }))).toBe(100);
+  it('percentual: fica limitado em 100 mesmo quando o valor guardado ultrapassa o sugerido', () => {
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: 300000, valorSugerido: 150000 }))).toBe(100);
   });
 
-  it('percentual: usa percentualGuardadoManual direto', () => {
-    expect(calcularPercentualGuarde30(resumo({ percentualGuardadoManual: 50 }))).toBe(50);
+  it('percentual: caso intermediário usa valorGuardado ÷ valorSugerido, não o salário', () => {
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: 75000, valorSugerido: 150000 }))).toBe(50);
+  });
+
+  it('percentual: exatamente o valor sugerido dá 100, sem passar disso', () => {
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: 150000, valorSugerido: 150000 }))).toBe(100);
+  });
+
+  it('percentual: valorSugerido zero e nada guardado dá 0 (evita divisão por zero)', () => {
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: 0, valorSugerido: 0 }))).toBe(0);
+  });
+
+  it('percentual: valorSugerido zero mas já guardou algo dá 100 (barra cheia)', () => {
+    expect(calcularPercentualGuarde30(resumo({ valorGuardadoEmCentavos: 5000, valorSugerido: 0 }))).toBe(100);
   });
 
   it('classe da barra: perigo quando a situação do valor guardado é negativa', () => {

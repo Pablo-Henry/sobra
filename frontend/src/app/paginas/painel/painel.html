@@ -125,6 +125,9 @@
           @if (m.prazo) {
             <p class="painel__meta-prazo">Prazo: {{ formatarData(m.prazo) }}</p>
           }
+          @if (textoSugestaoMensalMeta()) {
+            <p id="sugestao-mensal-meta" class="painel__meta-sugestao">{{ textoSugestaoMensalMeta() }}</p>
+          }
           <div class="painel__meta-acoes">
             <button id="botao-guardar-valor-meta" type="button" class="btn btn-primario" (click)="abrirGuardarValorMeta()">Guardar valor</button>
             <button id="botao-editar-meta" type="button" class="btn btn-secundario" (click)="abrirEditarMeta()">Editar</button>
