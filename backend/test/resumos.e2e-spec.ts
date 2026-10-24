@@ -139,6 +139,50 @@ describe('Resumos (e2e)', () => {
     expect(resposta.body.length).toBe(3);
   });
 
+  describe('comparativo-anos: formato da resposta', () => {
+    it('cada item só tem ano, entradas, saidas e sobra, sem valorGuardadoEmCentavos', async () => {
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/comparativo-anos?quantidade=2')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.length).toBe(2);
+      for (const item of resposta.body) {
+        expect(Object.keys(item).sort()).toEqual(['ano', 'entradas', 'saidas', 'sobra']);
+      }
+      expect(resposta.body.some((item: { valorGuardadoEmCentavos?: number }) => 'valorGuardadoEmCentavos' in item)).toBe(
+        false,
+      );
+    });
+
+    it('aceita quantidade customizada dentro do limite (1 a 5)', async () => {
+      const umAno = await request(app.getHttpServer())
+        .get('/api/resumos/comparativo-anos?quantidade=1')
+        .set('Authorization', `Bearer ${token}`);
+      expect(umAno.status).toBe(200);
+      expect(umAno.body.length).toBe(1);
+
+      const cincoAnos = await request(app.getHttpServer())
+        .get('/api/resumos/comparativo-anos?quantidade=5')
+        .set('Authorization', `Bearer ${token}`);
+      expect(cincoAnos.status).toBe(200);
+      expect(cincoAnos.body.length).toBe(5);
+    });
+
+    it('recusa quantidade 0 (abaixo do limite)', async () => {
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/comparativo-anos?quantidade=0')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(400);
+    });
+
+    it('recusa quantidade 6 (acima do limite)', async () => {
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/comparativo-anos?quantidade=6')
+        .set('Authorization', `Bearer ${token}`);
+      expect(resposta.status).toBe(400);
+    });
+  });
+
   it('recusa mês 13', async () => {
     const resposta = await request(app.getHttpServer())
       .get('/api/resumos/mensal?mes=13&ano=2026')

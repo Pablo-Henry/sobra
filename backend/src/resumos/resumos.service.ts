@@ -138,7 +138,13 @@ export class ResumosService {
     const resultado = [];
     for (let ano = anoAtual - quantidade + 1; ano <= anoAtual; ano++) {
       const resumo = await this.anual(usuarioId, ano);
-      resultado.push({ ano, ...resumo.total });
+      // Só os campos que TotalAnoDto declara, pra não vazar campos novos de anual() sem decisão explícita
+      resultado.push({
+        ano,
+        entradas: resumo.total.entradas,
+        saidas: resumo.total.saidas,
+        sobra: resumo.total.sobra,
+      });
     }
     return resultado;
   }
