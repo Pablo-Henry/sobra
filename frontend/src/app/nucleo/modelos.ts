@@ -79,6 +79,8 @@ export interface ResumoAnual {
     entradas: number;
     saidas: number;
     sobra: number;
+    // Soma do que o usuário registrou manualmente como guardado em cada mês do ano.
+    valorGuardadoEmCentavos: number;
   };
 }
 

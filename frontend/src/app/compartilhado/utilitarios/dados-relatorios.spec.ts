@@ -19,7 +19,7 @@ function totalMes(mes: number, entradas: number, saidas: number): TotalMes {
 function resumoAnual(ano: number, meses: TotalMes[]): ResumoAnual {
   const entradas = meses.reduce((soma, m) => soma + m.entradas, 0);
   const saidas = meses.reduce((soma, m) => soma + m.saidas, 0);
-  return { ano, meses, total: { entradas, saidas, sobra: entradas - saidas } };
+  return { ano, meses, total: { entradas, saidas, sobra: entradas - saidas, valorGuardadoEmCentavos: 0 } };
 }
 
 describe('dados-relatorios', () => {

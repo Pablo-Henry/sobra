@@ -124,7 +124,7 @@ export class Relatorios implements OnInit {
     if (!resumo) {
       return null;
     }
-    return definirSituacaoSobra(resumo.total.sobra, this.valorSugerido() * 12);
+    return definirSituacaoSobra(resumo.total.valorGuardadoEmCentavos, this.valorSugerido() * 12);
   });
 
   protected readonly dadosComparativoAnos = computed(() => montarSeriesComparativoAnos(this.comparativoAnos()));
