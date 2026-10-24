@@ -14,19 +14,26 @@ function formatarDataIso(dataIso: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-// Quantos meses de calendário faltam até o prazo, sempre arredondados pra cima: um
-// pedaço de mês que sobra ainda conta como "mais um mês para guardar" (ex: hoje é
-// 15/jan e o prazo é 20/mar, faltam 2 meses completos mais alguns dias = 3 meses).
-// É uma conta por calendário (ano/mês/dia), não por quantidade exata de dias.
-function calcularMesesRestantes(hoje: Date, prazo: Date): number {
-  const diferencaAnos = prazo.getFullYear() - hoje.getFullYear();
-  const diferencaMeses = prazo.getMonth() - hoje.getMonth();
-  const diferencaDias = prazo.getDate() - hoje.getDate();
-  let totalMeses = diferencaAnos * 12 + diferencaMeses;
-  if (diferencaDias > 0) {
-    totalMeses += 1;
+const UM_DIA_EM_MILISSEGUNDOS = 1000 * 60 * 60 * 24;
+// Dias médios por mês (365,25 / 12), usado pra converter dias restantes em meses.
+const MEDIA_DE_DIAS_POR_MES = 30.44;
+
+// Quantos dias faltam até o prazo (pode dar negativo se o prazo já passou).
+function calcularDiasRestantes(hoje: Date, prazo: Date): number {
+  return Math.ceil((prazo.getTime() - hoje.getTime()) / UM_DIA_EM_MILISSEGUNDOS);
+}
+
+// Converte dias restantes em meses, sempre arredondado pra cima e nunca menor que 1.
+// Importante: a conta é feita por DIAS reais (não por "mês de calendário" tipo
+// mes-do-prazo menos mes-de-hoje), porque essa outra conta erra feio perto de virada
+// de mês: hoje=31/jan e prazo=01/mar são só 29 dias (quase 1 mês), mas "mar - jan" por
+// índice de mês dava 2 — fazendo a sugestão de valor por mês ficar pela metade do real.
+function calcularMesesRestantes(diasRestantes: number): number {
+  const mesesRestantes = Math.ceil(diasRestantes / MEDIA_DE_DIAS_POR_MES);
+  if (mesesRestantes < 1) {
+    return 1;
   }
-  return totalMeses;
+  return mesesRestantes;
 }
 
 // Texto da sugestão "guarde X por mês" pra bater a meta no prazo. Vazio quando:
@@ -45,14 +52,15 @@ export function calcularTextoSugestaoMensalMeta(meta: Meta | null, hoje: Date): 
     return '';
   }
   const prazoFormatado = formatarDataIso(meta.prazo);
-  const mesesRestantes = calcularMesesRestantes(hoje, dataIsoParaDate(meta.prazo));
-  // Prazo já passou ou é "este mês": não dá pra dividir por mês, mostra o valor total que falta.
-  if (mesesRestantes <= 0) {
+  const diasRestantes = calcularDiasRestantes(hoje, dataIsoParaDate(meta.prazo));
+  // Prazo já passou: não dá pra dividir por mês, mostra o valor total que falta.
+  if (diasRestantes <= 0) {
     return formatarMensagem(MENSAGENS.sugestoes.guardarRestanteMeta, {
       valor: formatarBrl(valorFaltante),
       prazo: prazoFormatado,
     });
   }
+  const mesesRestantes = calcularMesesRestantes(diasRestantes);
   const valorPorMes = Math.ceil(valorFaltante / mesesRestantes);
   return formatarMensagem(MENSAGENS.sugestoes.guardarPorMesMeta, {
     valor: formatarBrl(valorPorMes),
