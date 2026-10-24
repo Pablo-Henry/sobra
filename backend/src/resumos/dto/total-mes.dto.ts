@@ -13,4 +13,7 @@ export class TotalMesDto {
 
   @ApiProperty({ example: 90000, type: 'integer' })
   sobra: number;
+
+  @ApiProperty({ example: 150000, description: 'Valor registrado manualmente pelo usuário neste mês', type: 'integer' })
+  valorGuardadoEmCentavos: number;
 }

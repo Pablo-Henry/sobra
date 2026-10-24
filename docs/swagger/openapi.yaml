@@ -1075,7 +1075,7 @@ components:
 
     TotalMes:
       type: object
-      required: [mes, entradas, saidas, sobra]
+      required: [mes, entradas, saidas, sobra, valorGuardadoEmCentavos]
       properties:
         mes:
           type: integer
@@ -1089,6 +1089,10 @@ components:
         sobra:
           type: integer
           example: 90000
+        valorGuardadoEmCentavos:
+          type: integer
+          description: Valor registrado manualmente pelo usuário neste mês
+          example: 150000
 
     ResumoAnual:
       type: object
@@ -1105,7 +1109,7 @@ components:
             $ref: '#/components/schemas/TotalMes'
         total:
           type: object
-          required: [entradas, saidas, sobra]
+          required: [entradas, saidas, sobra, valorGuardadoEmCentavos]
           properties:
             entradas:
               type: integer
@@ -1116,6 +1120,10 @@ components:
             sobra:
               type: integer
               example: 1300000
+            valorGuardadoEmCentavos:
+              type: integer
+              description: Soma do que o usuário registrou manualmente como guardado em cada mês do ano
+              example: 1500000
 
     TotalAno:
       type: object

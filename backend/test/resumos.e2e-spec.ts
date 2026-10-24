@@ -51,6 +51,7 @@ describe('Resumos (e2e)', () => {
       'teste.resumo@exemplo.com',
       'teste.resumo-outro@exemplo.com',
       'teste.resumo-guardado-outro@exemplo.com',
+      'teste.resumo-guardado-anual-outro@exemplo.com',
     );
     await app.close();
   });
@@ -93,9 +94,15 @@ describe('Resumos (e2e)', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(resposta.status).toBe(200);
     expect(resposta.body.meses.length).toBe(12);
-    expect(resposta.body.meses[0]).toEqual({ mes: 1, entradas: 0, saidas: 0, sobra: 0 });
-    expect(resposta.body.meses[9]).toEqual({ mes: 10, entradas: 500000, saidas: 381000, sobra: 119000 });
-    expect(resposta.body.total).toEqual({ entradas: 500000, saidas: 381000, sobra: 119000 });
+    expect(resposta.body.meses[0]).toEqual({ mes: 1, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 0 });
+    expect(resposta.body.meses[9]).toEqual({
+      mes: 10,
+      entradas: 500000,
+      saidas: 381000,
+      sobra: 119000,
+      valorGuardadoEmCentavos: 0,
+    });
+    expect(resposta.body.total).toEqual({ entradas: 500000, saidas: 381000, sobra: 119000, valorGuardadoEmCentavos: 0 });
   });
 
   it('totais por categoria em ordem decrescente, só com valor > 0', async () => {
@@ -295,6 +302,57 @@ describe('Resumos (e2e)', () => {
         .put('/api/resumos/mensal/guardado?mes=9&ano=2026')
         .send({ valorEmCentavos: 1000 });
       expect(resposta.status).toBe(401);
+    });
+  });
+
+  describe('valor guardado manual no resumo anual', () => {
+    it('soma no total e reflete em cada mês, sem mexer na sobra automática', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${token}` };
+      await request(servidor).put('/api/resumos/mensal/guardado?mes=2&ano=2026').set(cabecalho).send({ valorEmCentavos: 80000 });
+      await request(servidor).put('/api/resumos/mensal/guardado?mes=3&ano=2026').set(cabecalho).send({ valorEmCentavos: 120000 });
+      await request(servidor).put('/api/resumos/mensal/guardado?mes=4&ano=2026').set(cabecalho).send({ valorEmCentavos: 0 });
+
+      const resposta = await request(servidor).get('/api/resumos/anual?ano=2026').set(cabecalho);
+      expect(resposta.status).toBe(200);
+
+      expect(resposta.body.meses[1]).toEqual({ mes: 2, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 80000 });
+      expect(resposta.body.meses[2]).toEqual({ mes: 3, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 120000 });
+      expect(resposta.body.meses[3]).toEqual({ mes: 4, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 0 });
+
+      // Mês sem nenhum registro continua com 0
+      expect(resposta.body.meses[0].valorGuardadoEmCentavos).toBe(0);
+
+      // Soma dos 12 meses: 80000 (mes 2) + 120000 (mes 3) + demais já registrados em outros testes (5,6,7,9,10,11)
+      const somaEsperada = resposta.body.meses.reduce(
+        (soma: number, mes: { valorGuardadoEmCentavos: number }) => soma + mes.valorGuardadoEmCentavos,
+        0,
+      );
+      expect(resposta.body.total.valorGuardadoEmCentavos).toBe(somaEsperada);
+
+      // Campos automáticos permanecem calculados só a partir dos lançamentos
+      expect(resposta.body.meses[9]).toEqual({
+        mes: 10,
+        entradas: 500000,
+        saidas: 381000,
+        sobra: 119000,
+        valorGuardadoEmCentavos: 999000,
+      });
+      expect(resposta.body.total.entradas).toBe(500000);
+      expect(resposta.body.total.saidas).toBe(381000);
+      expect(resposta.body.total.sobra).toBe(119000);
+    });
+
+    it('RN07: usuário B não vê o valor guardado do usuário A no resumo anual', async () => {
+      const outro = await cadastrarUsuarioTeste(app, 'resumo-guardado-anual-outro', '93580283197');
+      const resposta = await request(app.getHttpServer())
+        .get('/api/resumos/anual?ano=2026')
+        .set('Authorization', `Bearer ${outro.token}`);
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.total.valorGuardadoEmCentavos).toBe(0);
+      for (const mes of resposta.body.meses) {
+        expect(mes.valorGuardadoEmCentavos).toBe(0);
+      }
     });
   });
 });

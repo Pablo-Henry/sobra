@@ -105,14 +105,31 @@ export class ResumosService {
     });
     const meses = agruparPorMes(lancamentos);
 
-    const total = { entradas: 0, saidas: 0, sobra: 0 };
+    // RN07: busca os 12 meses de valor guardado de uma vez só, sempre filtrado pelo usuário logado
+    const valoresGuardados = await this.prisma.valorGuardado.findMany({
+      where: { usuarioId, ano },
+      select: { mes: true, valorEmCentavos: true },
+    });
+    const valorGuardadoPorMes = new Map<number, number>();
+    for (const valorGuardado of valoresGuardados) {
+      valorGuardadoPorMes.set(valorGuardado.mes, valorGuardado.valorEmCentavos);
+    }
+
+    const mesesComValorGuardado = [];
     for (const mes of meses) {
+      const valorGuardadoEmCentavos = valorGuardadoPorMes.get(mes.mes) || 0;
+      mesesComValorGuardado.push({ ...mes, valorGuardadoEmCentavos });
+    }
+
+    const total = { entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 0 };
+    for (const mes of mesesComValorGuardado) {
       total.entradas = total.entradas + mes.entradas;
       total.saidas = total.saidas + mes.saidas;
+      total.valorGuardadoEmCentavos = total.valorGuardadoEmCentavos + mes.valorGuardadoEmCentavos;
     }
     total.sobra = total.entradas - total.saidas;
 
-    return { ano, meses, total };
+    return { ano, meses: mesesComValorGuardado, total };
   }
 
   // Totais dos últimos N anos, terminando no ano atual, em ordem crescente
