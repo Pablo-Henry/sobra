@@ -67,7 +67,7 @@
 }
 
 .tabela-lancamentos__categoria {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--espaco-2);
   color: var(--cor-texto-suave);

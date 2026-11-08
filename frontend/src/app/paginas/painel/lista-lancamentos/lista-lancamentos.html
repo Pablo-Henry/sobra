@@ -37,9 +37,11 @@
         <tr [attr.data-id]="lancamento.id">
           <td>{{ formatarData(lancamento.data) }}</td>
           <td>{{ lancamento.descricao }}</td>
-          <td class="tabela-lancamentos__categoria">
-            <lucide-icon [img]="obterIcone(lancamento.categoria.icone)" [size]="16" aria-hidden="true" />
-            {{ lancamento.categoria.nome }}
+          <td>
+            <span class="tabela-lancamentos__categoria">
+              <lucide-icon [img]="obterIcone(lancamento.categoria.icone)" [size]="16" aria-hidden="true" />
+              {{ lancamento.categoria.nome }}
+            </span>
           </td>
           <td class="tabela-lancamentos__valor">{{ lancamento.valorEmCentavos | moedaBrl }}</td>
           <td class="tabela-lancamentos__acoes">
