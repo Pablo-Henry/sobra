@@ -60,4 +60,15 @@ export class MetasController {
   aportar(@UsuarioAtual() usuarioId: string, @Body() dados: AporteMetaDto) {
     return this.metasService.aportar(usuarioId, dados);
   }
+
+  @Post('retirada')
+  @ApiOperation({ summary: 'Registrar retirada manual de valor da meta' })
+  @ApiResponse({ status: 201, description: 'Retirada registrada', type: AporteMetaRespostaDto })
+  @ApiResponse({ status: 400, description: 'Dados inválidos', type: ErroDto })
+  @ApiResponse({ status: 401, description: 'Token ausente, inválido ou expirado', type: ErroDto })
+  @ApiResponse({ status: 404, description: 'Meta não encontrada', type: ErroDto })
+  @ApiResponse({ status: 500, description: 'Erro inesperado no servidor', type: ErroDto })
+  retirar(@UsuarioAtual() usuarioId: string, @Body() dados: AporteMetaDto) {
+    return this.metasService.retirar(usuarioId, dados);
+  }
 }

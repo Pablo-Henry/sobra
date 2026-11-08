@@ -4,6 +4,23 @@ import request from 'supertest';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { cadastrarUsuarioTeste, criarAppTeste, limparUsuariosTeste } from './utilitarios-e2e';
 
+// Cria um lançamento de ENTRADA no mês/ano corrente real, pra dar sobra suficiente aos testes de aporte
+async function registrarEntradaNoMesAtual(app: INestApplication, token: string, valorEmCentavos: number) {
+  const servidor = app.getHttpServer();
+  const cabecalho = { Authorization: `Bearer ${token}` };
+  const categorias = await request(servidor).get('/api/categorias?tipo=ENTRADA').set(cabecalho);
+  const hoje = new Date();
+  const ano = hoje.getUTCFullYear();
+  const mes = String(hoje.getUTCMonth() + 1).padStart(2, '0');
+  await request(servidor).post('/api/lancamentos').set(cabecalho).send({
+    tipo: 'ENTRADA',
+    descricao: 'Entrada para teste de aporte',
+    valorEmCentavos,
+    data: `${ano}-${mes}-01`,
+    categoriaId: categorias.body[0].id,
+  });
+}
+
 describe('Metas (e2e)', () => {
   let app: INestApplication;
   let tokenA: string;
@@ -14,6 +31,11 @@ describe('Metas (e2e)', () => {
     app = await criarAppTeste();
     tokenA = (await cadastrarUsuarioTeste(app, 'meta-a', '52998224725')).token;
     tokenB = (await cadastrarUsuarioTeste(app, 'meta-b', '11144477735')).token;
+
+    // Aporte na Meta consome a sobra do mês corrente real, então cada usuário precisa de uma
+    // sobra grande o bastante pra cobrir todos os aportes feitos por ele ao longo desta suíte.
+    await registrarEntradaNoMesAtual(app, tokenA, 5000000);
+    await registrarEntradaNoMesAtual(app, tokenB, 5000000);
   });
 
   afterAll(async () => {
@@ -169,5 +191,81 @@ describe('Metas (e2e)', () => {
     expect(primeira.status).toBe(204);
     const segunda = await request(app.getHttpServer()).delete('/api/metas').set('Authorization', `Bearer ${tokenA}`);
     expect(segunda.status).toBe(404);
+  });
+
+  it('recusa retirada em meta inexistente', async () => {
+    const resposta = await request(app.getHttpServer())
+      .post('/api/metas/retirada')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ valorEmCentavos: 1000 });
+    expect(resposta.status).toBe(404);
+    expect(resposta.body.codigo).toBe('NAO_ENCONTRADO');
+  });
+
+  describe('limite de sobra do mês e retirada', () => {
+    let tokenC: string;
+
+    beforeAll(async () => {
+      tokenC = (await cadastrarUsuarioTeste(app, 'meta-c', '15350946056')).token;
+      await registrarEntradaNoMesAtual(app, tokenC, 500000);
+      await request(app.getHttpServer())
+        .put('/api/metas')
+        .set('Authorization', `Bearer ${tokenC}`)
+        .send({ nome: 'Reserva', valorAlvoEmCentavos: 1000000 });
+    });
+
+    afterAll(async () => {
+      await limparUsuariosTeste('teste.meta-c@exemplo.com');
+    });
+
+    it('fluxo feliz: aporta dentro da sobra e depois retira parte do valor', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenC}` };
+
+      const aporte = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 300000 });
+      expect(aporte.status).toBe(201);
+      expect(aporte.body.valorAcumuladoEmCentavos).toBe(300000);
+
+      const retirada = await request(servidor).post('/api/metas/retirada').set(cabecalho).send({ valorEmCentavos: 100000 });
+      expect(retirada.status).toBe(201);
+      expect(retirada.body.valorAcumuladoEmCentavos).toBe(200000);
+      expect(retirada.body.atingidaAgora).toBe(false);
+    });
+
+    it('recusa aporte que estoura a sobra do mês, sem alterar o valor acumulado', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenC}` };
+
+      // Sobra do mês é 500000; o histórico de aportes da Meta soma 300000 - 100000 (retirada) = 200000;
+      // disponível = 500000 - 200000 = 300000. Pedir mais que isso deve falhar.
+      const estourou = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 350000 });
+      expect(estourou.status).toBe(400);
+      expect(estourou.body.codigo).toBe('VALIDACAO_FALHOU');
+
+      const consultada = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(consultada.body.valorAcumuladoEmCentavos).toBe(200000);
+    });
+
+    it('recusa retirada acima do valor acumulado, sem alterar nada', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenC}` };
+
+      const resposta = await request(servidor).post('/api/metas/retirada').set(cabecalho).send({ valorEmCentavos: 999999 });
+      expect(resposta.status).toBe(400);
+      expect(resposta.body.codigo).toBe('VALIDACAO_FALHOU');
+
+      const consultada = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(consultada.body.valorAcumuladoEmCentavos).toBe(200000);
+    });
+
+    it('retirada aceita valor exatamente igual ao acumulado, zerando a meta', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenC}` };
+
+      const resposta = await request(servidor).post('/api/metas/retirada').set(cabecalho).send({ valorEmCentavos: 200000 });
+      expect(resposta.status).toBe(201);
+      expect(resposta.body.valorAcumuladoEmCentavos).toBe(0);
+      expect(resposta.body.progresso).toBe(0);
+    });
   });
 });

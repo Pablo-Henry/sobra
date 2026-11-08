@@ -63,4 +63,6 @@ export const MENSAGENS_CAMPO = {
   pagina: 'Informe uma página válida, a partir de 1.',
   quantidadeAnos: 'Informe uma quantidade válida, de 1 a 5.',
   valorGuardado: 'Informe um valor de 0 a 1.000.000.000.',
+  valorAcimaDaSobra: 'Esse valor é maior do que a sobra disponível no mês.',
+  valorAcimaDoAcumulado: 'Esse valor é maior do que o valor guardado na meta.',
 };

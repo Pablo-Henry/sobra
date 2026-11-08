@@ -2,6 +2,21 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { cadastrarUsuarioTeste, criarAppTeste, limparUsuariosTeste } from './utilitarios-e2e';
 
+// Cria um lançamento de ENTRADA num mês/ano específico, pra dar sobra suficiente ao valor guardado do teste
+async function registrarEntrada(app: INestApplication, token: string, mes: number, ano: number, valorEmCentavos: number) {
+  const servidor = app.getHttpServer();
+  const cabecalho = { Authorization: `Bearer ${token}` };
+  const categorias = await request(servidor).get('/api/categorias?tipo=ENTRADA').set(cabecalho);
+  const mesTexto = String(mes).padStart(2, '0');
+  await request(servidor).post('/api/lancamentos').set(cabecalho).send({
+    tipo: 'ENTRADA',
+    descricao: 'Entrada para teste de valor guardado',
+    valorEmCentavos,
+    data: `${ano}-${mesTexto}-01`,
+    categoriaId: categorias.body[0].id,
+  });
+}
+
 describe('Resumos (e2e)', () => {
   let app: INestApplication;
   let token: string;
@@ -222,6 +237,7 @@ describe('Resumos (e2e)', () => {
 
   describe('valor guardado manual (mês/ano)', () => {
     it('registra o valor guardado de um mês novo', async () => {
+      await registrarEntrada(app, token, 5, 2026, 200000);
       const resposta = await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=5&ano=2026')
         .set('Authorization', `Bearer ${token}`)
@@ -233,6 +249,7 @@ describe('Resumos (e2e)', () => {
     });
 
     it('registrar de novo no mesmo mês substitui o valor, não soma', async () => {
+      await registrarEntrada(app, token, 6, 2026, 200000);
       await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=6&ano=2026')
         .set('Authorization', `Bearer ${token}`)
@@ -246,6 +263,7 @@ describe('Resumos (e2e)', () => {
     });
 
     it('GET /resumos/mensal reflete o valor registrado nos 3 campos novos', async () => {
+      await registrarEntrada(app, token, 7, 2026, 200000);
       await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=7&ano=2026')
         .set('Authorization', `Bearer ${token}`)
@@ -269,10 +287,11 @@ describe('Resumos (e2e)', () => {
     });
 
     it('não influencia os campos automáticos de sobra (lançamentos continuam batendo sozinhos)', async () => {
+      // mês 10 já tem sobra de 119000 (500000 - 381000); o valor guardado não pode passar disso
       await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=10&ano=2026')
         .set('Authorization', `Bearer ${token}`)
-        .send({ valorEmCentavos: 999000 });
+        .send({ valorEmCentavos: 100000 });
       const resposta = await request(app.getHttpServer())
         .get('/api/resumos/mensal?mes=10&ano=2026')
         .set('Authorization', `Bearer ${token}`);
@@ -282,7 +301,22 @@ describe('Resumos (e2e)', () => {
       expect(resposta.body.sobra).toBe(119000);
       expect(resposta.body.percentualGuardado).toBe(23.8);
       expect(resposta.body.situacao).toBe('ABAIXO_DA_META');
-      expect(resposta.body.valorGuardadoEmCentavos).toBe(999000);
+      expect(resposta.body.valorGuardadoEmCentavos).toBe(100000);
+    });
+
+    it('recusa valor guardado maior do que a sobra do mês', async () => {
+      // mês 10 tem sobra de 119000; pedir mais do que isso deve falhar e não alterar o valor já salvo
+      const resposta = await request(app.getHttpServer())
+        .put('/api/resumos/mensal/guardado?mes=10&ano=2026')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ valorEmCentavos: 120000 });
+      expect(resposta.status).toBe(400);
+      expect(resposta.body.codigo).toBe('VALIDACAO_FALHOU');
+
+      const consultada = await request(app.getHttpServer())
+        .get('/api/resumos/mensal?mes=10&ano=2026')
+        .set('Authorization', `Bearer ${token}`);
+      expect(consultada.body.valorGuardadoEmCentavos).toBe(100000);
     });
 
     it('recusa valor negativo', async () => {
@@ -319,6 +353,7 @@ describe('Resumos (e2e)', () => {
     });
 
     it('RN07: usuário B não vê nem afeta o valor guardado do usuário A', async () => {
+      await registrarEntrada(app, token, 11, 2026, 200000);
       await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=11&ano=2026')
         .set('Authorization', `Bearer ${token}`)
@@ -330,6 +365,7 @@ describe('Resumos (e2e)', () => {
         .set('Authorization', `Bearer ${outro.token}`);
       expect(respostaOutroGet.body.valorGuardadoEmCentavos).toBe(0);
 
+      await registrarEntrada(app, outro.token, 11, 2026, 10);
       await request(app.getHttpServer())
         .put('/api/resumos/mensal/guardado?mes=11&ano=2026')
         .set('Authorization', `Bearer ${outro.token}`)
@@ -353,6 +389,8 @@ describe('Resumos (e2e)', () => {
     it('soma no total e reflete em cada mês, sem mexer na sobra automática', async () => {
       const servidor = app.getHttpServer();
       const cabecalho = { Authorization: `Bearer ${token}` };
+      await registrarEntrada(app, token, 2, 2026, 200000);
+      await registrarEntrada(app, token, 3, 2026, 200000);
       await request(servidor).put('/api/resumos/mensal/guardado?mes=2&ano=2026').set(cabecalho).send({ valorEmCentavos: 80000 });
       await request(servidor).put('/api/resumos/mensal/guardado?mes=3&ano=2026').set(cabecalho).send({ valorEmCentavos: 120000 });
       await request(servidor).put('/api/resumos/mensal/guardado?mes=4&ano=2026').set(cabecalho).send({ valorEmCentavos: 0 });
@@ -360,8 +398,8 @@ describe('Resumos (e2e)', () => {
       const resposta = await request(servidor).get('/api/resumos/anual?ano=2026').set(cabecalho);
       expect(resposta.status).toBe(200);
 
-      expect(resposta.body.meses[1]).toEqual({ mes: 2, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 80000 });
-      expect(resposta.body.meses[2]).toEqual({ mes: 3, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 120000 });
+      expect(resposta.body.meses[1]).toEqual({ mes: 2, entradas: 200000, saidas: 0, sobra: 200000, valorGuardadoEmCentavos: 80000 });
+      expect(resposta.body.meses[2]).toEqual({ mes: 3, entradas: 200000, saidas: 0, sobra: 200000, valorGuardadoEmCentavos: 120000 });
       expect(resposta.body.meses[3]).toEqual({ mes: 4, entradas: 0, saidas: 0, sobra: 0, valorGuardadoEmCentavos: 0 });
 
       // Mês sem nenhum registro continua com 0
@@ -374,17 +412,18 @@ describe('Resumos (e2e)', () => {
       );
       expect(resposta.body.total.valorGuardadoEmCentavos).toBe(somaEsperada);
 
-      // Campos automáticos permanecem calculados só a partir dos lançamentos
+      // Campos automáticos permanecem calculados só a partir dos lançamentos; entradas somam todos os meses que
+      // ganharam lançamento de teste (2,3,5,6,7,10,11), não só o mês 10
       expect(resposta.body.meses[9]).toEqual({
         mes: 10,
         entradas: 500000,
         saidas: 381000,
         sobra: 119000,
-        valorGuardadoEmCentavos: 999000,
+        valorGuardadoEmCentavos: 100000,
       });
-      expect(resposta.body.total.entradas).toBe(500000);
+      expect(resposta.body.total.entradas).toBe(1700000);
       expect(resposta.body.total.saidas).toBe(381000);
-      expect(resposta.body.total.sobra).toBe(119000);
+      expect(resposta.body.total.sobra).toBe(1319000);
     });
 
     it('RN07: usuário B não vê o valor guardado do usuário A no resumo anual', async () => {
@@ -397,6 +436,52 @@ describe('Resumos (e2e)', () => {
       for (const mes of resposta.body.meses) {
         expect(mes.valorGuardadoEmCentavos).toBe(0);
       }
+    });
+  });
+
+  describe('orçamento único de sobra: card "Guarde 30%" e aportes da Meta disputam o mesmo mês corrente', () => {
+    let tokenOrcamento: string;
+    let mesAtual: number;
+    let anoAtual: number;
+
+    beforeAll(async () => {
+      tokenOrcamento = (await cadastrarUsuarioTeste(app, 'resumo-orcamento', '83241965015')).token;
+      const hoje = new Date();
+      mesAtual = hoje.getUTCMonth() + 1;
+      anoAtual = hoje.getUTCFullYear();
+      await registrarEntrada(app, tokenOrcamento, mesAtual, anoAtual, 500000);
+    });
+
+    afterAll(async () => {
+      await limparUsuariosTeste('teste.resumo-orcamento@exemplo.com');
+    });
+
+    it('guardar no card consome a sobra do mês e o aporte na Meta falha se o restante não for suficiente', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenOrcamento}` };
+
+      // Sobra do mês é 500000. Guarda 300000 no card "Guarde 30%", dentro do limite.
+      const guardado = await request(servidor)
+        .put(`/api/resumos/mensal/guardado?mes=${mesAtual}&ano=${anoAtual}`)
+        .set(cabecalho)
+        .send({ valorEmCentavos: 300000 });
+      expect(guardado.status).toBe(200);
+      expect(guardado.body.valorGuardadoEmCentavos).toBe(300000);
+
+      await request(servidor).put('/api/metas').set(cabecalho).send({ nome: 'Viagem', valorAlvoEmCentavos: 1000000 });
+
+      // Restam só 200000 de sobra (500000 - 300000 já guardados no card); pedir 250000 na Meta deve falhar.
+      const aporte = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 250000 });
+      expect(aporte.status).toBe(400);
+      expect(aporte.body.codigo).toBe('VALIDACAO_FALHOU');
+
+      const meta = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(meta.body.valorAcumuladoEmCentavos).toBe(0);
+
+      // Mas um aporte dentro do que ainda sobra (200000) deve funcionar normalmente.
+      const aporteOk = await request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 200000 });
+      expect(aporteOk.status).toBe(201);
+      expect(aporteOk.body.valorAcumuladoEmCentavos).toBe(200000);
     });
   });
 });
