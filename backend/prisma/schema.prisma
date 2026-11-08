@@ -28,6 +28,7 @@ model Usuario {
   categorias        Categoria[]
   meta              Meta?
   valoresGuardados  ValorGuardado[]
+  aportesMeta       AporteMeta[]
 }
 
 model Categoria {
@@ -80,4 +81,14 @@ model Meta {
   usuarioId                String    @unique
   usuario                  Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   criadoEm                 DateTime  @default(now())
+}
+
+model AporteMeta {
+  id              String   @id @default(uuid())
+  usuarioId       String
+  usuario         Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  valorEmCentavos Int // positivo = aporte (guardar), negativo = retirada
+  criadoEm        DateTime @default(now())
+
+  @@index([usuarioId, criadoEm])
 }
