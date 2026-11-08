@@ -70,6 +70,8 @@ export const MENSAGENS = {
     mensagemGuardarValorMeta: 'Você está guardando {valor} para "{nomeMeta}".',
     tituloAtualizarValorGuardado: 'Atualizar valor guardado?',
     mensagemAtualizarValorGuardado: 'Você guardou {valor} este mês.',
+    tituloRetirarValorMeta: 'Retirar valor da meta?',
+    mensagemRetirarValorMeta: 'Você está retirando {valor} de "{nomeMeta}".',
   },
 };
 

@@ -1,0 +1,30 @@
+<dialog #dialogo class="modal-formulario" (cancel)="aoCancelarNativo($event)" aria-labelledby="titulo-formulario-retirada-meta">
+  <form class="modal-formulario__conteudo" [formGroup]="formulario" (ngSubmit)="retirar()" novalidate>
+    <header class="modal-formulario__cabecalho">
+      <h2 id="titulo-formulario-retirada-meta">Retirar valor</h2>
+      <button type="button" class="botao-icone" aria-label="Fechar" (click)="pedirFechamento()">
+        <lucide-icon [img]="iconeFechar" [size]="18" aria-hidden="true" />
+      </button>
+    </header>
+
+    <div class="campo">
+      <label class="form-label" for="campo-valor-retirada">Quanto você quer retirar?</label>
+      <input
+        id="campo-valor-retirada"
+        type="text"
+        class="form-control"
+        formControlName="valor"
+        mask="separator.2"
+        prefix="R$ "
+        inputmode="decimal"
+        aria-describedby="campo-valor-retirada-erro"
+      />
+      <app-campo-erro [controle]="formulario.controls.valor" [mensagens]="mensagensValor" idCampo="campo-valor-retirada" />
+    </div>
+
+    <div class="modal-formulario__acoes">
+      <button type="button" class="btn btn-secundario" (click)="pedirFechamento()">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="enviando()">Retirar valor</button>
+    </div>
+  </form>
+</dialog>

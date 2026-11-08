@@ -1,0 +1,77 @@
+/* Dialog nativo: o navegador já prende o foco e centraliza. Só ajustamos o visual. */
+.modal-formulario {
+  width: min(480px, calc(100vw - 32px));
+  border: 0;
+  border-radius: var(--raio-card);
+  padding: 0;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-elevada);
+}
+
+.modal-formulario::backdrop {
+  background: rgb(4 17 25 / .55);
+  backdrop-filter: blur(2px);
+}
+
+.modal-formulario__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-formulario__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-formulario__cabecalho h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.botao-icone:hover {
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.modal-formulario__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+@media (max-width: 480px) {
+  .modal-formulario__acoes {
+    flex-direction: column-reverse;
+  }
+
+  .modal-formulario__acoes .btn {
+    width: 100%;
+  }
+}

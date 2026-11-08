@@ -26,4 +26,9 @@ export class MetasService {
   aportar(valorEmCentavos: number): Observable<AporteMetaResposta> {
     return this.http.post<AporteMetaResposta>(`${this.urlBase}/aporte`, { valorEmCentavos });
   }
+
+  // Retira um valor já acumulado na meta. Nunca marca a meta como atingida.
+  retirar(valorEmCentavos: number): Observable<AporteMetaResposta> {
+    return this.http.post<AporteMetaResposta>(`${this.urlBase}/retirada`, { valorEmCentavos });
+  }
 }

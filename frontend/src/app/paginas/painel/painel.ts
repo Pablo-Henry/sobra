@@ -30,6 +30,7 @@ import { ListaLancamentos } from './lista-lancamentos/lista-lancamentos';
 import { FormularioLancamento, LancamentoSalvo } from './formulario-lancamento/formulario-lancamento';
 import { FormularioMeta } from './formulario-meta/formulario-meta';
 import { FormularioAporteMeta } from './formulario-aporte-meta/formulario-aporte-meta';
+import { FormularioRetiradaMeta } from './formulario-retirada-meta/formulario-retirada-meta';
 import { FormularioValorGuardado } from './formulario-valor-guardado/formulario-valor-guardado';
 
 type EstadoBloco = 'carregando' | 'pronto' | 'erro';
@@ -56,6 +57,7 @@ const NOMES_MESES_MINUSCULOS = [
     FormularioLancamento,
     FormularioMeta,
     FormularioAporteMeta,
+    FormularioRetiradaMeta,
     FormularioValorGuardado,
   ],
   templateUrl: './painel.html',
@@ -71,6 +73,7 @@ export class Painel implements OnDestroy {
   private readonly formularioLancamento = viewChild.required(FormularioLancamento);
   private readonly formularioMeta = viewChild.required(FormularioMeta);
   private readonly formularioAporteMeta = viewChild.required(FormularioAporteMeta);
+  private readonly formularioRetiradaMeta = viewChild.required(FormularioRetiradaMeta);
   private readonly formularioValorGuardado = viewChild.required(FormularioValorGuardado);
   private readonly elementoAnelMeta = viewChild<ElementRef<HTMLElement>>('anelMeta');
   private readonly elementoCartoes = viewChild<ElementRef<HTMLElement>>('listaCartoes');
@@ -289,6 +292,20 @@ export class Painel implements OnDestroy {
     this.notificacao.sucesso(
       formatarMensagem(MENSAGENS.sucesso.guardarValorMeta, { valor: formatarBrl(resposta.valorAcumuladoEmCentavos) }),
     );
+  }
+
+  protected abrirRetirarValorMeta(): void {
+    const metaAtual = this.meta();
+    if (!metaAtual) {
+      return;
+    }
+    this.formularioRetiradaMeta().abrir(metaAtual);
+  }
+
+  // Retirada nunca atinge a meta, então não precisa da lógica de celebração do aporte.
+  protected aoRetirarMeta(resposta: AporteMetaResposta): void {
+    this.meta.set(resposta);
+    this.estadoMeta.set('pronto');
   }
 
   protected async removerMeta(): Promise<void> {

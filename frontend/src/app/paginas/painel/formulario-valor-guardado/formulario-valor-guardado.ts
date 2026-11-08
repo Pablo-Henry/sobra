@@ -1,10 +1,11 @@
 import { Component, computed, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NgxMaskDirective } from 'ngx-mask';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { ResumosService } from '../../../nucleo/servicos/resumos.service';
 import { ConfirmacaoService } from '../../../nucleo/servicos/confirmacao.service';
-import { ResumoMensal } from '../../../nucleo/modelos';
+import { ErroApi, ResumoMensal } from '../../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../../nucleo/mensagens';
 import { formatarBrl, reaisParaCentavos } from '../../../compartilhado/utilitarios/dinheiro';
 import { CampoErro } from '../../../compartilhado/componentes/campo-erro/campo-erro';
@@ -112,10 +113,22 @@ export class FormularioValorGuardado {
         this.aberto.set(false);
         this.atualizado.emit(resumoAtualizado);
       },
-      error: () => {
+      error: (erro: HttpErrorResponse) => {
         this.enviando.set(false);
         dialogo.showModal();
+        this.aplicarErroDaApi(erro);
       },
     });
+  }
+
+  // Se a API recusou por ultrapassar a sobra do mês, mostra a mensagem dela no campo.
+  private aplicarErroDaApi(erro: HttpErrorResponse): void {
+    const corpo = erro.error as ErroApi | undefined;
+    const primeiroErro = corpo?.erros?.[0];
+    if (!primeiroErro) {
+      return;
+    }
+    this.formulario.controls.valor.setErrors({ api: primeiroErro.mensagem });
+    this.formulario.controls.valor.markAsTouched();
   }
 }
