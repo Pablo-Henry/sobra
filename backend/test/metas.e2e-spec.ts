@@ -343,5 +343,36 @@ describe('Metas (e2e)', () => {
       const metaFinal = await request(servidor).get('/api/metas').set(cabecalho);
       expect(metaFinal.body.valorAcumuladoEmCentavos).toBe(0);
     });
+
+    it('20 aportes concorrentes de R$50 contra uma sobra de R$1000: zero 500, todos cabem no limite', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenD}` };
+
+      // Reaproveita o usuário D (já usado no teste anterior): soma mais R$1000 de sobra, dando
+      // margem de exatamente R$1000 pra esta rodada de 20 aportes de R$50 (100 x 20 = 2000 já
+      // aportados + registrados acima; este bloco soma outros 100000 de entrada pra abrir R$1000 novos).
+      await registrarEntradaNoMesAtual(app, tokenD, 100000);
+
+      const chamadas = [];
+      for (let i = 0; i < 20; i++) {
+        chamadas.push(request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 5000 }));
+      }
+      const respostas = await Promise.all(chamadas);
+
+      const erros500 = respostas.filter((resposta) => resposta.status === 500);
+      const sucessos = respostas.filter((resposta) => resposta.status === 201);
+      const falhas = respostas.filter((resposta) => resposta.status === 400);
+
+      // Achado do QA: sob isolamento serializable + retry, parte dessas respostas voltava 500.
+      // Com o lock pessimista, cada transação espera a vez, então nunca deveria aparecer 500.
+      expect(erros500.length).toBe(0);
+      expect(sucessos.length + falhas.length).toBe(20);
+      // 20 x R$50 = R$1000 cabe exatamente na nova margem, então todas deveriam ser aceitas
+      expect(sucessos.length).toBe(20);
+      expect(sucessos.length * 5000).toBeLessThanOrEqual(100000);
+
+      const metaFinal = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(metaFinal.body.valorAcumuladoEmCentavos).toBe(200000);
+    });
   });
 });

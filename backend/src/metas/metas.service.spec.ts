@@ -8,6 +8,7 @@ describe('MetasService', () => {
   let tx: {
     meta: { findUnique: jest.Mock; update: jest.Mock };
     aporteMeta: { create: jest.Mock };
+    $queryRaw: jest.Mock;
   };
   let prisma: {
     meta: { updateMany: jest.Mock; findUnique: jest.Mock; findUniqueOrThrow: jest.Mock };
@@ -30,6 +31,7 @@ describe('MetasService', () => {
     tx = {
       meta: { findUnique: jest.fn(), update: jest.fn() },
       aporteMeta: { create: jest.fn() },
+      $queryRaw: jest.fn().mockResolvedValue(undefined),
     };
     prisma = {
       meta: { updateMany: jest.fn(), findUnique: jest.fn(), findUniqueOrThrow: jest.fn() },
@@ -59,10 +61,7 @@ describe('MetasService', () => {
         data: { usuarioId: 'usuario-1', valorEmCentavos: 100000 },
       });
       expect(resultado.valorAcumuladoEmCentavos).toBe(200000);
-      expect(prisma.$transaction).toHaveBeenCalledWith(
-        expect.any(Function),
-        expect.objectContaining({ isolationLevel: expect.anything() }),
-      );
+      expect(tx.$queryRaw).toHaveBeenCalled();
     });
 
     it('recusa aporte acima do limite disponível com 400 e não grava nada', async () => {

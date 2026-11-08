@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ExcecaoApi } from '../comum/excecao-api';
 import { MENSAGENS_CAMPO } from '../comum/mensagens';
 import { paraDataIso } from '../comum/utilitarios/datas';
-import { comRetentativa } from '../comum/utilitarios/transacao-com-retentativa';
-import { Meta, Prisma } from '../generated/prisma/client';
+import { Meta } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { calcularProgressoDoValor } from '../resumos/calculos-resumo';
 import { ResumosService } from '../resumos/resumos.service';
@@ -58,62 +57,59 @@ export class MetasService {
 
   // O aporte na Meta consome do mesmo "orçamento" de sobra do mês corrente que o card "Guarde 30%".
   // Essa condição depende de agregados de outras tabelas (sobra, valor guardado, outros aportes),
-  // então leitura + validação + escrita rodam todas dentro de uma transação serializable: o Postgres
-  // aborta uma das transações concorrentes se o conflito invalidar o que ela leu, em vez de deixar
-  // as duas lerem o mesmo "disponível" e estourarem o limite juntas.
+  // então leitura + validação + escrita rodam dentro de uma transação. Pra evitar que duas chamadas
+  // concorrentes leiam o mesmo "disponível" e estourem o limite juntas, a transação trava a linha do
+  // Usuario (lock pessimista) antes de ler qualquer agregado: a segunda chamada espera a primeira terminar.
   async aportar(usuarioId: string, dados: AporteMetaDto) {
     const hoje = new Date();
     const mesAtual = hoje.getUTCMonth() + 1;
     const anoAtual = hoje.getUTCFullYear();
 
-    return comRetentativa(() =>
-      this.prisma.$transaction(
-        async (tx) => {
-          const metaAtual = await tx.meta.findUnique({ where: { usuarioId } });
-          if (!metaAtual) {
-            throw new ExcecaoApi(404, 'NAO_ENCONTRADO');
-          }
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Usuario" WHERE id = ${usuarioId} FOR UPDATE`;
 
-          const { sobra, valorGuardadoEmCentavos } = await this.resumosService.sobraEValorGuardadoDoMes(
-            tx,
-            usuarioId,
-            mesAtual,
-            anoAtual,
-          );
-          const somaAportesMeta = await this.resumosService.somaAportesMetaDoMes(tx, usuarioId, mesAtual, anoAtual);
+      const metaAtual = await tx.meta.findUnique({ where: { usuarioId } });
+      if (!metaAtual) {
+        throw new ExcecaoApi(404, 'NAO_ENCONTRADO');
+      }
 
-          let disponivel = sobra - valorGuardadoEmCentavos - somaAportesMeta;
-          if (disponivel < 0) {
-            disponivel = 0;
-          }
-          if (dados.valorEmCentavos > disponivel) {
-            throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
-              { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
-            ]);
-          }
+      const { sobra, valorGuardadoEmCentavos } = await this.resumosService.sobraEValorGuardadoDoMes(
+        tx,
+        usuarioId,
+        mesAtual,
+        anoAtual,
+      );
+      const somaAportesMeta = await this.resumosService.somaAportesMetaDoMes(tx, usuarioId, mesAtual, anoAtual);
 
-          const progressoAntes = calcularProgressoDoValor(
-            metaAtual.valorAcumuladoEmCentavos,
-            metaAtual.valorAlvoEmCentavos,
-          );
+      let disponivel = sobra - valorGuardadoEmCentavos - somaAportesMeta;
+      if (disponivel < 0) {
+        disponivel = 0;
+      }
+      if (dados.valorEmCentavos > disponivel) {
+        throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
+          { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
+        ]);
+      }
 
-          const metaAtualizada = await tx.meta.update({
-            where: { usuarioId },
-            data: { valorAcumuladoEmCentavos: { increment: dados.valorEmCentavos } },
-          });
-          await tx.aporteMeta.create({ data: { usuarioId, valorEmCentavos: dados.valorEmCentavos } });
+      const progressoAntes = calcularProgressoDoValor(
+        metaAtual.valorAcumuladoEmCentavos,
+        metaAtual.valorAlvoEmCentavos,
+      );
 
-          const progressoDepois = calcularProgressoDoValor(
-            metaAtualizada.valorAcumuladoEmCentavos,
-            metaAtualizada.valorAlvoEmCentavos,
-          );
-          const atingidaAgora = !progressoAntes.atingida && progressoDepois.atingida;
+      const metaAtualizada = await tx.meta.update({
+        where: { usuarioId },
+        data: { valorAcumuladoEmCentavos: { increment: dados.valorEmCentavos } },
+      });
+      await tx.aporteMeta.create({ data: { usuarioId, valorEmCentavos: dados.valorEmCentavos } });
 
-          return { ...this.montarResposta(metaAtualizada), atingidaAgora };
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      ),
-    );
+      const progressoDepois = calcularProgressoDoValor(
+        metaAtualizada.valorAcumuladoEmCentavos,
+        metaAtualizada.valorAlvoEmCentavos,
+      );
+      const atingidaAgora = !progressoAntes.atingida && progressoDepois.atingida;
+
+      return { ...this.montarResposta(metaAtualizada), atingidaAgora };
+    });
   }
 
   // Retirada de valor da Meta: simétrica ao aporte, mas não consome/verifica a sobra do mês.

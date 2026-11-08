@@ -3,7 +3,6 @@ import { mapearCategoria } from '../categorias/categoria.mapeador';
 import { ExcecaoApi } from '../comum/excecao-api';
 import { MENSAGENS_CAMPO } from '../comum/mensagens';
 import { intervaloDoAno, intervaloDoMes } from '../comum/utilitarios/datas';
-import { comRetentativa } from '../comum/utilitarios/transacao-com-retentativa';
 import { Prisma, TipoLancamento } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -108,42 +107,40 @@ export class ResumosService {
 
   // RN07: registra/substitui o valor guardado do mês do usuário logado e devolve o resumo atualizado
   // Regra extra: o valor guardado manual + os aportes da Meta no mês corrente real não podem passar da sobra do mês
-  // Tudo (leitura da sobra/aportes + escrita do valor guardado) roda numa transação serializable:
-  // assim, mesmo com chamadas concorrentes, o Postgres nunca deixa duas delas "verem" o mesmo saldo disponível duas vezes
+  // Tudo (leitura da sobra/aportes + escrita do valor guardado) roda numa transação que trava a linha do
+  // Usuario (lock pessimista) antes de ler qualquer agregado: chamadas concorrentes do mesmo usuário
+  // esperam a vez em vez de lerem o mesmo saldo disponível ao mesmo tempo.
   async registrarValorGuardado(usuarioId: string, mes: number, ano: number, valorEmCentavos: number) {
     this.validarAno(ano);
     const hoje = new Date();
     const mesAtualReal = hoje.getUTCMonth() + 1;
     const anoAtualReal = hoje.getUTCFullYear();
 
-    await comRetentativa(() =>
-      this.prisma.$transaction(
-        async (tx) => {
-          const sobra = await this.calcularSobraDoMes(tx, usuarioId, mes, ano);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Usuario" WHERE id = ${usuarioId} FOR UPDATE`;
 
-          let limite = sobra;
-          if (mes === mesAtualReal && ano === anoAtualReal) {
-            const somaAportesMeta = await this.somaAportesMetaDoMes(tx, usuarioId, mes, ano);
-            limite = sobra - somaAportesMeta;
-          }
-          if (limite < 0) {
-            limite = 0;
-          }
-          if (valorEmCentavos > limite) {
-            throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
-              { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
-            ]);
-          }
+      const sobra = await this.calcularSobraDoMes(tx, usuarioId, mes, ano);
 
-          await tx.valorGuardado.upsert({
-            where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
-            create: { usuarioId, mes, ano, valorEmCentavos },
-            update: { valorEmCentavos },
-          });
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      ),
-    );
+      let limite = sobra;
+      if (mes === mesAtualReal && ano === anoAtualReal) {
+        const somaAportesMeta = await this.somaAportesMetaDoMes(tx, usuarioId, mes, ano);
+        limite = sobra - somaAportesMeta;
+      }
+      if (limite < 0) {
+        limite = 0;
+      }
+      if (valorEmCentavos > limite) {
+        throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
+          { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
+        ]);
+      }
+
+      await tx.valorGuardado.upsert({
+        where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
+        create: { usuarioId, mes, ano, valorEmCentavos },
+        update: { valorEmCentavos },
+      });
+    });
     return this.mensal(usuarioId, mes, ano);
   }
 
