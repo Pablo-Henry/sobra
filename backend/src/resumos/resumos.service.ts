@@ -3,7 +3,8 @@ import { mapearCategoria } from '../categorias/categoria.mapeador';
 import { ExcecaoApi } from '../comum/excecao-api';
 import { MENSAGENS_CAMPO } from '../comum/mensagens';
 import { intervaloDoAno, intervaloDoMes } from '../comum/utilitarios/datas';
-import { TipoLancamento } from '../generated/prisma/client';
+import { comRetentativa } from '../comum/utilitarios/transacao-com-retentativa';
+import { Prisma, TipoLancamento } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   agruparPorMes,
@@ -11,6 +12,9 @@ import {
   calcularValorSugerido,
   definirSituacaoSobra,
 } from './calculos-resumo';
+
+// Aceita o client normal ou o `tx` de uma transação, pra rodar a mesma query nos dois casos
+type ClientePrisma = PrismaService | Prisma.TransactionClient;
 
 @Injectable()
 export class ResumosService {
@@ -27,7 +31,7 @@ export class ResumosService {
   async mensal(usuarioId: string, mes: number, ano: number) {
     this.validarAno(ano);
     const usuario = await this.prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId } });
-    const { totalEntradas, totalSaidas } = await this.buscarTotaisDoMes(usuarioId, mes, ano);
+    const { totalEntradas, totalSaidas } = await this.buscarTotaisDoMes(this.prisma, usuarioId, mes, ano);
 
     const valorGuardado = await this.prisma.valorGuardado.findUnique({
       where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
@@ -36,13 +40,15 @@ export class ResumosService {
   }
 
   // Query única de entradas/saidas do mês, reaproveitada por mensal() e calcularSobraDoMes()
+  // Recebe o client (normal ou `tx`) pra poder rodar dentro da mesma transação de quem chamou
   private async buscarTotaisDoMes(
+    cliente: ClientePrisma,
     usuarioId: string,
     mes: number,
     ano: number,
   ): Promise<{ totalEntradas: number; totalSaidas: number }> {
     const intervalo = intervaloDoMes(mes, ano);
-    const somas = await this.prisma.lancamento.groupBy({
+    const somas = await cliente.lancamento.groupBy({
       by: ['tipo'],
       where: { usuarioId, data: { gte: intervalo.inicio, lt: intervalo.fim } },
       _sum: { valorEmCentavos: true },
@@ -62,15 +68,38 @@ export class ResumosService {
   }
 
   // Sobra (entradas - saidas) do mês, usada pra limitar o valor guardado manual e os aportes da Meta
-  private async calcularSobraDoMes(usuarioId: string, mes: number, ano: number): Promise<number> {
-    const { totalEntradas, totalSaidas } = await this.buscarTotaisDoMes(usuarioId, mes, ano);
+  private async calcularSobraDoMes(cliente: ClientePrisma, usuarioId: string, mes: number, ano: number): Promise<number> {
+    const { totalEntradas, totalSaidas } = await this.buscarTotaisDoMes(cliente, usuarioId, mes, ano);
     return totalEntradas - totalSaidas;
   }
 
+  // Sobra do mês + valor guardado manual do mês, a parte que o aporte da Meta precisa pra calcular o disponível
+  async sobraEValorGuardadoDoMes(
+    cliente: ClientePrisma,
+    usuarioId: string,
+    mes: number,
+    ano: number,
+  ): Promise<{ sobra: number; valorGuardadoEmCentavos: number }> {
+    const sobra = await this.calcularSobraDoMes(cliente, usuarioId, mes, ano);
+    const valorGuardado = await cliente.valorGuardado.findUnique({
+      where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
+    });
+    let valorGuardadoEmCentavos = 0;
+    if (valorGuardado) {
+      valorGuardadoEmCentavos = valorGuardado.valorEmCentavos;
+    }
+    return { sobra, valorGuardadoEmCentavos };
+  }
+
   // Soma os aportes/retiradas da Meta feitos dentro do mês informado (retirada já vem negativa)
-  async somaAportesMetaDoMes(usuarioId: string, mes: number, ano: number): Promise<number> {
+  async somaAportesMetaDoMes(
+    cliente: ClientePrisma,
+    usuarioId: string,
+    mes: number,
+    ano: number,
+  ): Promise<number> {
     const intervalo = intervaloDoMes(mes, ano);
-    const soma = await this.prisma.aporteMeta.aggregate({
+    const soma = await cliente.aporteMeta.aggregate({
       where: { usuarioId, criadoEm: { gte: intervalo.inicio, lt: intervalo.fim } },
       _sum: { valorEmCentavos: true },
     });
@@ -79,33 +108,42 @@ export class ResumosService {
 
   // RN07: registra/substitui o valor guardado do mês do usuário logado e devolve o resumo atualizado
   // Regra extra: o valor guardado manual + os aportes da Meta no mês corrente real não podem passar da sobra do mês
+  // Tudo (leitura da sobra/aportes + escrita do valor guardado) roda numa transação serializable:
+  // assim, mesmo com chamadas concorrentes, o Postgres nunca deixa duas delas "verem" o mesmo saldo disponível duas vezes
   async registrarValorGuardado(usuarioId: string, mes: number, ano: number, valorEmCentavos: number) {
     this.validarAno(ano);
-    const sobra = await this.calcularSobraDoMes(usuarioId, mes, ano);
-
     const hoje = new Date();
     const mesAtualReal = hoje.getUTCMonth() + 1;
     const anoAtualReal = hoje.getUTCFullYear();
 
-    let limite = sobra;
-    if (mes === mesAtualReal && ano === anoAtualReal) {
-      const somaAportesMeta = await this.somaAportesMetaDoMes(usuarioId, mes, ano);
-      limite = sobra - somaAportesMeta;
-    }
-    if (limite < 0) {
-      limite = 0;
-    }
-    if (valorEmCentavos > limite) {
-      throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
-        { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
-      ]);
-    }
+    await comRetentativa(() =>
+      this.prisma.$transaction(
+        async (tx) => {
+          const sobra = await this.calcularSobraDoMes(tx, usuarioId, mes, ano);
 
-    await this.prisma.valorGuardado.upsert({
-      where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
-      create: { usuarioId, mes, ano, valorEmCentavos },
-      update: { valorEmCentavos },
-    });
+          let limite = sobra;
+          if (mes === mesAtualReal && ano === anoAtualReal) {
+            const somaAportesMeta = await this.somaAportesMetaDoMes(tx, usuarioId, mes, ano);
+            limite = sobra - somaAportesMeta;
+          }
+          if (limite < 0) {
+            limite = 0;
+          }
+          if (valorEmCentavos > limite) {
+            throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [
+              { campo: 'valorEmCentavos', mensagem: MENSAGENS_CAMPO.valorAcimaDaSobra },
+            ]);
+          }
+
+          await tx.valorGuardado.upsert({
+            where: { usuarioId_mes_ano: { usuarioId, mes, ano } },
+            create: { usuarioId, mes, ano, valorEmCentavos },
+            update: { valorEmCentavos },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      ),
+    );
     return this.mensal(usuarioId, mes, ano);
   }
 

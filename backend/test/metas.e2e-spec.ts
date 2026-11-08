@@ -268,4 +268,80 @@ describe('Metas (e2e)', () => {
       expect(resposta.body.progresso).toBe(0);
     });
   });
+
+  // Regressão dos 2 Críticos achados pelo QA: condição de corrida em aportar/retirar permitia
+  // estourar a sobra do mês e deixar o valorAcumuladoEmCentavos negativo sob concorrência.
+  describe('concorrência: aportes e retiradas simultâneas não estouram os limites', () => {
+    let tokenD: string;
+    let tokenE: string;
+
+    beforeAll(async () => {
+      tokenD = (await cadastrarUsuarioTeste(app, 'meta-concorrencia-aporte', '98765432100')).token;
+      tokenE = (await cadastrarUsuarioTeste(app, 'meta-concorrencia-retirada', '55566677720')).token;
+
+      // D: sobra de exatamente R$1000 (100000 centavos) pra disputar 20 aportes de R$100
+      await registrarEntradaNoMesAtual(app, tokenD, 100000);
+      await request(app.getHttpServer())
+        .put('/api/metas')
+        .set('Authorization', `Bearer ${tokenD}`)
+        .send({ nome: 'Meta concorrência aporte', valorAlvoEmCentavos: 10000000 });
+
+      // E: sobra grande (só pra poder fazer o aporte inicial), meta já com R$1000 (100000 centavos)
+      // acumulados, pra disputar 20 retiradas de R$100
+      await registrarEntradaNoMesAtual(app, tokenE, 10000000);
+      await request(app.getHttpServer())
+        .put('/api/metas')
+        .set('Authorization', `Bearer ${tokenE}`)
+        .send({ nome: 'Meta concorrência retirada', valorAlvoEmCentavos: 10000000 });
+      await request(app.getHttpServer())
+        .post('/api/metas/aporte')
+        .set('Authorization', `Bearer ${tokenE}`)
+        .send({ valorEmCentavos: 100000 });
+    });
+
+    afterAll(async () => {
+      await limparUsuariosTeste(
+        'teste.meta-concorrencia-aporte@exemplo.com',
+        'teste.meta-concorrencia-retirada@exemplo.com',
+      );
+    });
+
+    it('20 aportes concorrentes de R$100 contra uma sobra de R$1000: só 10 passam e o acumulado nunca estoura', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenD}` };
+
+      const chamadas = [];
+      for (let i = 0; i < 20; i++) {
+        chamadas.push(request(servidor).post('/api/metas/aporte').set(cabecalho).send({ valorEmCentavos: 10000 }));
+      }
+      const respostas = await Promise.all(chamadas);
+
+      const sucessos = respostas.filter((resposta) => resposta.status === 201);
+      const falhas = respostas.filter((resposta) => resposta.status === 400);
+      expect(sucessos.length).toBe(10);
+      expect(falhas.length).toBe(10);
+
+      const metaFinal = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(metaFinal.body.valorAcumuladoEmCentavos).toBe(100000);
+    });
+
+    it('20 retiradas concorrentes de R$100 numa meta com R$1000 acumulado: só 10 passam e o acumulado nunca fica negativo', async () => {
+      const servidor = app.getHttpServer();
+      const cabecalho = { Authorization: `Bearer ${tokenE}` };
+
+      const chamadas = [];
+      for (let i = 0; i < 20; i++) {
+        chamadas.push(request(servidor).post('/api/metas/retirada').set(cabecalho).send({ valorEmCentavos: 10000 }));
+      }
+      const respostas = await Promise.all(chamadas);
+
+      const sucessos = respostas.filter((resposta) => resposta.status === 201);
+      const falhas = respostas.filter((resposta) => resposta.status === 400);
+      expect(sucessos.length).toBe(10);
+      expect(falhas.length).toBe(10);
+
+      const metaFinal = await request(servidor).get('/api/metas').set(cabecalho);
+      expect(metaFinal.body.valorAcumuladoEmCentavos).toBe(0);
+    });
+  });
 });
