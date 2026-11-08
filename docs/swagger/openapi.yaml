@@ -359,8 +359,9 @@ paths:
       tags: [Resumos]
       summary: Registrar quanto guardou no mês (substitui o valor anterior)
       description: |
-        Valor único editável por mês (não soma, substitui). Independente do aporte da meta.
-        Alimenta o card "Guarde 30%" do Painel.
+        Valor único editável por mês (não soma, substitui). Alimenta o card "Guarde 30%" do Painel.
+        Para o mês/ano atual, este valor e os aportes feitos na Meta no mês dividem o mesmo
+        "orçamento" de sobra (entradas - saídas do mês): se a soma passar da sobra disponível, devolve 400.
       parameters:
         - $ref: '#/components/parameters/Mes'
         - $ref: '#/components/parameters/Ano'
@@ -516,7 +517,10 @@ paths:
     post:
       tags: [Metas]
       summary: Registrar aporte manual na meta
-      description: Incrementa o valor acumulado da meta do usuário logado. O progresso agora é 100% manual.
+      description: |
+        Incrementa o valor acumulado da meta do usuário logado. O progresso agora é 100% manual.
+        O aporte consome o mesmo "orçamento" de sobra do mês corrente (entradas - saídas) que o
+        valor guardado manual (PUT /resumos/mensal/guardado): se passar da sobra disponível, devolve 400.
       requestBody:
         required: true
         content:
@@ -526,6 +530,35 @@ paths:
       responses:
         '201':
           description: Aporte registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AporteMetaResposta'
+        '400':
+          $ref: '#/components/responses/ErroValidacao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErroInterno'
+
+  /metas/retirada:
+    post:
+      tags: [Metas]
+      summary: Registrar retirada manual de valor da meta
+      description: |
+        Decrementa o valor acumulado da meta do usuário logado. Não consome nem verifica a sobra do mês
+        (diferente de /metas/aporte): a única regra é não deixar o valor acumulado ficar negativo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AporteMetaDto'
+      responses:
+        '201':
+          description: Retirada registrada (atingidaAgora sempre false)
           content:
             application/json:
               schema:
