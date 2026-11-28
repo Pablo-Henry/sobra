@@ -48,7 +48,9 @@ model Lancamento {
   tipo            TipoLancamento
   descricao       String         @db.VarChar(100)
   valorEmCentavos Int
-  data            DateTime       @db.Date
+  mes             Int
+  ano             Int
+  data            DateTime?      @db.Date
   categoriaId     String
   categoria       Categoria      @relation(fields: [categoriaId], references: [id])
   usuarioId       String
@@ -56,7 +58,7 @@ model Lancamento {
   criadoEm        DateTime       @default(now())
   atualizadoEm    DateTime       @updatedAt
 
-  @@index([usuarioId, tipo, data])
+  @@index([usuarioId, tipo, mes, ano])
 }
 
 model ValorGuardado {
