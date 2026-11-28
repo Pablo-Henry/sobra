@@ -5,7 +5,7 @@ export type SituacaoSobra = 'NEGATIVA' | 'ABAIXO_DA_META' | 'META_ATINGIDA';
 export interface LancamentoResumido {
   tipo: TipoLancamento;
   valorEmCentavos: number;
-  data: Date;
+  mes: number;
 }
 
 export interface TotalMes {
@@ -45,7 +45,7 @@ export function agruparPorMes(lancamentos: LancamentoResumido[]): TotalMes[] {
     meses.push({ mes: numero, entradas: 0, saidas: 0, sobra: 0 });
   }
   for (const lancamento of lancamentos) {
-    const mes = meses[lancamento.data.getUTCMonth()];
+    const mes = meses[lancamento.mes - 1];
     if (lancamento.tipo === 'ENTRADA') {
       mes.entradas = mes.entradas + lancamento.valorEmCentavos;
     } else {

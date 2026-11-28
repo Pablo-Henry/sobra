@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { mapearCategoria } from '../categorias/categoria.mapeador';
 import { ExcecaoApi } from '../comum/excecao-api';
 import { MENSAGENS_CAMPO } from '../comum/mensagens';
-import { intervaloDoAno, intervaloDoMes } from '../comum/utilitarios/datas';
+import { intervaloDoMes } from '../comum/utilitarios/datas';
 import { Prisma, TipoLancamento } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -46,10 +46,9 @@ export class ResumosService {
     mes: number,
     ano: number,
   ): Promise<{ totalEntradas: number; totalSaidas: number }> {
-    const intervalo = intervaloDoMes(mes, ano);
     const somas = await cliente.lancamento.groupBy({
       by: ['tipo'],
-      where: { usuarioId, data: { gte: intervalo.inicio, lt: intervalo.fim } },
+      where: { usuarioId, mes, ano },
       _sum: { valorEmCentavos: true },
     });
 
@@ -180,10 +179,9 @@ export class ResumosService {
   // RN06: sempre os 12 meses, meses sem lançamento vêm com 0
   async anual(usuarioId: string, ano: number) {
     this.validarAno(ano);
-    const intervalo = intervaloDoAno(ano);
     const lancamentos = await this.prisma.lancamento.findMany({
-      where: { usuarioId, data: { gte: intervalo.inicio, lt: intervalo.fim } },
-      select: { tipo: true, valorEmCentavos: true, data: true },
+      where: { usuarioId, ano },
+      select: { tipo: true, valorEmCentavos: true, mes: true },
     });
     const meses = agruparPorMes(lancamentos);
 
@@ -234,10 +232,9 @@ export class ResumosService {
   // Só categorias com valor > 0, do maior para o menor (RN01)
   async porCategoria(usuarioId: string, mes: number, ano: number, tipo: TipoLancamento) {
     this.validarAno(ano);
-    const intervalo = intervaloDoMes(mes, ano);
     const somas = await this.prisma.lancamento.groupBy({
       by: ['categoriaId'],
-      where: { usuarioId, tipo, data: { gte: intervalo.inicio, lt: intervalo.fim } },
+      where: { usuarioId, tipo, mes, ano },
       _sum: { valorEmCentavos: true },
       orderBy: { _sum: { valorEmCentavos: 'desc' } },
     });
@@ -258,28 +255,5 @@ export class ResumosService {
       }
     }
     return resultado;
-  }
-
-  // Sobra de cada mês desde "inicio" até o mês de "hoje", incluindo os dois (usado na Tarefa 10 - meta)
-  async sobrasMensaisDesde(usuarioId: string, inicio: Date, hoje: Date): Promise<number[]> {
-    const primeiroDia = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth(), 1));
-    const fim = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 1));
-    const lancamentos = await this.prisma.lancamento.findMany({
-      where: { usuarioId, data: { gte: primeiroDia, lt: fim } },
-      select: { tipo: true, valorEmCentavos: true, data: true },
-    });
-
-    const sobrasPorChave = new Map<string, number>();
-    for (const lancamento of lancamentos) {
-      const chave = `${lancamento.data.getUTCFullYear()}-${lancamento.data.getUTCMonth()}`;
-      let atual = sobrasPorChave.get(chave) || 0;
-      if (lancamento.tipo === 'ENTRADA') {
-        atual = atual + lancamento.valorEmCentavos;
-      } else {
-        atual = atual - lancamento.valorEmCentavos;
-      }
-      sobrasPorChave.set(chave, atual);
-    }
-    return Array.from(sobrasPorChave.values());
   }
 }

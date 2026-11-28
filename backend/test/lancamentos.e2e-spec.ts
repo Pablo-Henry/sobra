@@ -44,6 +44,8 @@ describe('Lançamentos (e2e)', () => {
         tipo: 'SAIDA',
         descricao: 'Mercado',
         valorEmCentavos: 12000,
+        mes: 10,
+        ano: 2026,
         data: '2026-10-05',
         categoriaId: categoriaSaidaId,
         ...corpo,
@@ -63,6 +65,8 @@ describe('Lançamentos (e2e)', () => {
         tipo: 'ENTRADA',
         descricao: 'Salário',
         valorEmCentavos: 500000,
+        mes: 10,
+        ano: 2026,
         data: '2026-10-01',
         categoriaId: categoriaEntradaId,
       });
@@ -94,7 +98,7 @@ describe('Lançamentos (e2e)', () => {
   it('pagina 20 lançamentos por página, ordenando do mais recente para o mais antigo', async () => {
     for (let dia = 10; dia <= 30; dia++) {
       const diaFormatado = String(dia).padStart(2, '0');
-      await criarSaida(tokenA, { descricao: `Compra ${dia}`, data: `2026-11-${diaFormatado}` });
+      await criarSaida(tokenA, { descricao: `Compra ${dia}`, mes: 11, ano: 2026, data: `2026-11-${diaFormatado}` });
     }
     const paginaUm = await request(app.getHttpServer())
       .get('/api/lancamentos?tipo=SAIDA&mes=11&ano=2026&pagina=1')
@@ -139,7 +143,7 @@ describe('Lançamentos (e2e)', () => {
   });
 
   it('isola usuários: B não lê, edita nem exclui o lançamento de A', async () => {
-    const criada = await criarSaida(tokenA, { descricao: 'Privado', data: '2026-12-01' });
+    const criada = await criarSaida(tokenA, { descricao: 'Privado', mes: 12, ano: 2026, data: '2026-12-01' });
     const id = criada.body.id;
 
     const edicao = await request(app.getHttpServer())
@@ -160,7 +164,7 @@ describe('Lançamentos (e2e)', () => {
   });
 
   it('edita e exclui o próprio lançamento', async () => {
-    const criada = await criarSaida(tokenA, { descricao: 'Padaria', data: '2026-12-02' });
+    const criada = await criarSaida(tokenA, { descricao: 'Padaria', mes: 12, ano: 2026, data: '2026-12-02' });
 
     const edicao = await request(app.getHttpServer())
       .patch(`/api/lancamentos/${criada.body.id}`)
@@ -182,7 +186,7 @@ describe('Lançamentos (e2e)', () => {
   });
 
   it('recusa editar para categoria de outro tipo', async () => {
-    const criada = await criarSaida(tokenA, { descricao: 'Para editar', data: '2026-12-03' });
+    const criada = await criarSaida(tokenA, { descricao: 'Para editar', mes: 12, ano: 2026, data: '2026-12-03' });
     const edicao = await request(app.getHttpServer())
       .patch(`/api/lancamentos/${criada.body.id}`)
       .set('Authorization', `Bearer ${tokenA}`)
@@ -191,11 +195,64 @@ describe('Lançamentos (e2e)', () => {
   });
 
   it('recusa PATCH sem nenhum campo', async () => {
-    const criada = await criarSaida(tokenA, { descricao: 'Vazio', data: '2026-12-04' });
+    const criada = await criarSaida(tokenA, { descricao: 'Vazio', mes: 12, ano: 2026, data: '2026-12-04' });
     const edicao = await request(app.getHttpServer())
       .patch(`/api/lancamentos/${criada.body.id}`)
       .set('Authorization', `Bearer ${tokenA}`)
       .send({});
     expect(edicao.status).toBe(400);
+  });
+
+  it('recusa PATCH com mes/ano no corpo (campo não existe mais no DTO, forbidNonWhitelisted rejeita)', async () => {
+    const criada = await criarSaida(tokenA, { descricao: 'Imutável', mes: 12, ano: 2026, data: '2026-12-05' });
+    const edicao = await request(app.getHttpServer())
+      .patch(`/api/lancamentos/${criada.body.id}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ mes: 1 });
+    expect(edicao.status).toBe(400);
+
+    const confirmacao = await request(app.getHttpServer())
+      .get('/api/lancamentos?tipo=SAIDA&mes=12&ano=2026')
+      .set('Authorization', `Bearer ${tokenA}`);
+    const aindaEmDezembro = confirmacao.body.itens.find((item: { id: string }) => item.id === criada.body.id);
+    expect(aindaEmDezembro).toBeDefined();
+  });
+
+  it('mes/ano decidem o período contado, independente do mês da data informativa', async () => {
+    const criada = await criarSaida(tokenA, {
+      descricao: 'Comprado em novembro, contado em dezembro',
+      mes: 12,
+      ano: 2026,
+      data: '2026-11-21',
+    });
+    expect(criada.status).toBe(201);
+    expect(criada.body.mes).toBe(12);
+    expect(criada.body.ano).toBe(2026);
+    expect(criada.body.data).toBe('2026-11-21');
+
+    const noMesContado = await request(app.getHttpServer())
+      .get('/api/lancamentos?tipo=SAIDA&mes=12&ano=2026')
+      .set('Authorization', `Bearer ${tokenA}`);
+    const encontradoEmDezembro = noMesContado.body.itens.find((item: { id: string }) => item.id === criada.body.id);
+    expect(encontradoEmDezembro).toBeDefined();
+
+    const noMesDaData = await request(app.getHttpServer())
+      .get('/api/lancamentos?tipo=SAIDA&mes=11&ano=2026')
+      .set('Authorization', `Bearer ${tokenA}`);
+    const naoEncontradoEmNovembro = noMesDaData.body.itens.find((item: { id: string }) => item.id === criada.body.id);
+    expect(naoEncontradoEmNovembro).toBeUndefined();
+
+    const resumo = await request(app.getHttpServer())
+      .get('/api/resumos/mensal?mes=12&ano=2026')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(resumo.body.totalSaidas).toBeGreaterThanOrEqual(12000);
+  });
+
+  it('aceita lançamento sem data (só informativa, opcional)', async () => {
+    const resposta = await criarSaida(tokenA, { descricao: 'Sem data da compra', mes: 10, ano: 2026, data: undefined });
+    expect(resposta.status).toBe(201);
+    expect(resposta.body.data).toBeNull();
+    expect(resposta.body.mes).toBe(10);
+    expect(resposta.body.ano).toBe(2026);
   });
 });

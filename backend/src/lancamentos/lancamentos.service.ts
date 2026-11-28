@@ -3,7 +3,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CategoriasService } from '../categorias/categorias.service';
 import { ExcecaoApi } from '../comum/excecao-api';
 import { MENSAGENS_CAMPO } from '../comum/mensagens';
-import { intervaloDoMes } from '../comum/utilitarios/datas';
 import { Prisma } from '../generated/prisma/client';
 import { mapearLancamento } from './lancamento.mapeador';
 import { AtualizarLancamentoDto } from './dto/atualizar-lancamento.dto';
@@ -21,6 +20,14 @@ function validarDataLancamento(data: string) {
   }
 }
 
+// RN06: ano não pode passar do ano atual + 1 (o @Min(2000) do DTO já cobre o mínimo)
+function validarAno(ano: number) {
+  const anoMaximo = new Date().getUTCFullYear() + 1;
+  if (ano > anoMaximo) {
+    throw new ExcecaoApi(400, 'VALIDACAO_FALHOU', [{ campo: 'ano', mensagem: MENSAGENS_CAMPO.ano }]);
+  }
+}
+
 @Injectable()
 export class LancamentosService {
   constructor(
@@ -29,7 +36,6 @@ export class LancamentosService {
   ) {}
 
   async listar(usuarioId: string, filtro: FiltroLancamentosDto) {
-    const intervalo = intervaloDoMes(filtro.mes, filtro.ano);
     let pagina = 1;
     if (filtro.pagina) {
       pagina = filtro.pagina;
@@ -37,13 +43,14 @@ export class LancamentosService {
     const condicao: Prisma.LancamentoWhereInput = {
       usuarioId,
       tipo: filtro.tipo,
-      data: { gte: intervalo.inicio, lt: intervalo.fim },
+      mes: filtro.mes,
+      ano: filtro.ano,
     };
     const totalItens = await this.prisma.lancamento.count({ where: condicao });
     const itens = await this.prisma.lancamento.findMany({
       where: condicao,
       include: { categoria: true },
-      orderBy: [{ data: 'desc' }, { criadoEm: 'desc' }],
+      orderBy: [{ data: { sort: 'desc', nulls: 'last' } }, { criadoEm: 'desc' }],
       skip: (pagina - 1) * TAMANHO_PAGINA,
       take: TAMANHO_PAGINA,
     });
@@ -57,14 +64,21 @@ export class LancamentosService {
   }
 
   async criar(usuarioId: string, dados: CriarLancamentoDto) {
-    validarDataLancamento(dados.data);
+    validarAno(dados.ano);
+    let data: Date | null = null;
+    if (dados.data) {
+      validarDataLancamento(dados.data);
+      data = new Date(dados.data);
+    }
     await this.categoriasService.buscarDisponivel(usuarioId, dados.categoriaId, dados.tipo);
     const lancamento = await this.prisma.lancamento.create({
       data: {
         tipo: dados.tipo,
         descricao: dados.descricao,
         valorEmCentavos: dados.valorEmCentavos,
-        data: new Date(dados.data),
+        mes: dados.mes,
+        ano: dados.ano,
+        data,
         categoriaId: dados.categoriaId,
         usuarioId,
       },

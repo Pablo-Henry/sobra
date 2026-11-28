@@ -27,9 +27,9 @@ describe('calculos-resumo', () => {
 
   it('agrupa por mês e preenche meses vazios com zero', () => {
     const meses = agruparPorMes([
-      { tipo: 'ENTRADA', valorEmCentavos: 500000, data: new Date(Date.UTC(2026, 0, 5)) },
-      { tipo: 'SAIDA', valorEmCentavos: 120000, data: new Date(Date.UTC(2026, 0, 10)) },
-      { tipo: 'SAIDA', valorEmCentavos: 30000, data: new Date(Date.UTC(2026, 2, 1)) },
+      { tipo: 'ENTRADA', valorEmCentavos: 500000, mes: 1 },
+      { tipo: 'SAIDA', valorEmCentavos: 120000, mes: 1 },
+      { tipo: 'SAIDA', valorEmCentavos: 30000, mes: 3 },
     ]);
     expect(meses.length).toBe(12);
     expect(meses[0]).toEqual({ mes: 1, entradas: 500000, saidas: 120000, sobra: 380000 });

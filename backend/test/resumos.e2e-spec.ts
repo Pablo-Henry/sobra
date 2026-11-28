@@ -12,6 +12,8 @@ async function registrarEntrada(app: INestApplication, token: string, mes: numbe
     tipo: 'ENTRADA',
     descricao: 'Entrada para teste de valor guardado',
     valorEmCentavos,
+    mes,
+    ano,
     data: `${ano}-${mesTexto}-01`,
     categoriaId: categorias.body[0].id,
   });
@@ -35,6 +37,8 @@ describe('Resumos (e2e)', () => {
         tipo: 'ENTRADA',
         descricao: 'Salário',
         valorEmCentavos: 500000,
+        mes: 10,
+        ano: 2026,
         data: '2026-10-01',
         categoriaId: entradas.body[0].id,
       });
@@ -45,6 +49,8 @@ describe('Resumos (e2e)', () => {
         tipo: 'SAIDA',
         descricao: 'Aluguel',
         valorEmCentavos: 200000,
+        mes: 10,
+        ano: 2026,
         data: '2026-10-02',
         categoriaId: saidas.body[0].id,
       });
@@ -55,6 +61,8 @@ describe('Resumos (e2e)', () => {
         tipo: 'SAIDA',
         descricao: 'Mercado',
         valorEmCentavos: 181000,
+        mes: 10,
+        ano: 2026,
         data: '2026-10-03',
         categoriaId: saidas.body[1].id,
       });

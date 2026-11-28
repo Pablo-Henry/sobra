@@ -11,12 +11,15 @@ async function registrarEntradaNoMesAtual(app: INestApplication, token: string, 
   const categorias = await request(servidor).get('/api/categorias?tipo=ENTRADA').set(cabecalho);
   const hoje = new Date();
   const ano = hoje.getUTCFullYear();
-  const mes = String(hoje.getUTCMonth() + 1).padStart(2, '0');
+  const mes = hoje.getUTCMonth() + 1;
+  const mesTexto = String(mes).padStart(2, '0');
   await request(servidor).post('/api/lancamentos').set(cabecalho).send({
     tipo: 'ENTRADA',
     descricao: 'Entrada para teste de aporte',
     valorEmCentavos,
-    data: `${ano}-${mes}-01`,
+    mes,
+    ano,
+    data: `${ano}-${mesTexto}-01`,
     categoriaId: categorias.body[0].id,
   });
 }

@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsEnum, IsInt, IsUUID, Length, Max, Min } from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsOptional, IsUUID, Length, Max, Min } from 'class-validator';
 import { MENSAGENS_CAMPO } from '../../comum/mensagens';
 import { SemHtml } from '../../comum/decorators/sem-html.decorator';
 import { limparEspacos } from '../../comum/utilitarios/transformacoes';
@@ -34,9 +34,25 @@ export class CriarLancamentoDto {
   @Max(1000000000, { message: MENSAGENS_CAMPO.valorPositivo })
   valorEmCentavos: number;
 
-  @ApiProperty({ example: '2026-10-05', description: 'De 2000-01-01 até 31/12 do ano seguinte', format: 'date' })
+  @ApiProperty({ example: 11, description: 'Mês em que o lançamento é contado (1 a 12)', type: 'integer', minimum: 1, maximum: 12 })
+  @IsInt({ message: MENSAGENS_CAMPO.mes })
+  @Min(1, { message: MENSAGENS_CAMPO.mes })
+  @Max(12, { message: MENSAGENS_CAMPO.mes })
+  mes: number;
+
+  @ApiProperty({ example: 2026, description: 'Ano em que o lançamento é contado, de 2000 até o ano atual + 1', type: 'integer', minimum: 2000 })
+  @IsInt({ message: MENSAGENS_CAMPO.ano })
+  @Min(2000, { message: MENSAGENS_CAMPO.ano })
+  ano: number;
+
+  @ApiPropertyOptional({
+    example: '2026-11-21',
+    description: 'Data opcional de quando a compra/recebimento realmente aconteceu — só informativo, não define o mês contado',
+    format: 'date',
+  })
+  @IsOptional()
   @IsDateString({ strict: true }, { message: MENSAGENS_CAMPO.dataLancamento })
-  data: string;
+  data?: string;
 
   @ApiProperty({
     description: 'Categoria padrão ou do usuário, do mesmo tipo do lançamento',

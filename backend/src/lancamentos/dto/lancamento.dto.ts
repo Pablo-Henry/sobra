@@ -16,8 +16,14 @@ export class LancamentoDto {
   @ApiProperty({ example: 45890, type: 'integer' })
   valorEmCentavos: number;
 
-  @ApiProperty({ example: '2026-10-05', format: 'date' })
-  data: string;
+  @ApiProperty({ example: 11, type: 'integer' })
+  mes: number;
+
+  @ApiProperty({ example: 2026, type: 'integer' })
+  ano: number;
+
+  @ApiProperty({ example: '2026-11-21', format: 'date', nullable: true, type: String })
+  data: string | null;
 
   @ApiProperty({ type: CategoriaDto })
   categoria: CategoriaDto;

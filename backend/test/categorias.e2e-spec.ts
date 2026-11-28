@@ -93,6 +93,8 @@ describe('Categorias (e2e)', () => {
           tipo: 'SAIDA',
           descricao: 'Lançamento de teste',
           valorEmCentavos: 1000,
+          mes: 1,
+          ano: 2026,
           data: new Date('2026-01-10'),
           categoriaId: criada.body.id,
           usuarioId: usuarioAId,
