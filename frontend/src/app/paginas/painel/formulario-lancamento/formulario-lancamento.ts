@@ -269,8 +269,18 @@ export class FormularioLancamento {
     if (mesVisualizado === mesReal && anoVisualizado === anoReal) {
       return this.dataDeHoje();
     }
+    // O Painel deixa navegar pra qualquer ano, mas a data do lançamento só aceita
+    // 01/01/2000 até 31/12 do ano seguinte (mesmo limite de dataLancamentoValidador).
+    let anoLimitado = anoVisualizado;
+    if (anoLimitado < 2000) {
+      anoLimitado = 2000;
+    }
+    const anoMaximo = anoReal + 1;
+    if (anoLimitado > anoMaximo) {
+      anoLimitado = anoMaximo;
+    }
     const mes = String(mesVisualizado).padStart(2, '0');
-    return `${anoVisualizado}-${mes}-01`;
+    return `${anoLimitado}-${mes}-01`;
   }
 
   private carregarCategorias(tipo: TipoLancamento): void {
