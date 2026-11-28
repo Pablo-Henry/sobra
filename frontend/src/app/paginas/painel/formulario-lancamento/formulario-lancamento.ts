@@ -90,13 +90,14 @@ export class FormularioLancamento {
   }
 
   // Abre o modal já marcado com o tipo do toggle ativo no Painel.
-  abrirParaCriar(tipo: TipoLancamento): void {
+  // A data padrão depende do mês/ano que o Painel está mostrando, não só da data real de hoje.
+  abrirParaCriar(tipo: TipoLancamento, mesVisualizado: number, anoVisualizado: number): void {
     this.lancamentoEmEdicao.set(null);
     this.formulario.reset({
       tipo,
       descricao: '',
       valor: null,
-      data: this.dataDeHoje(),
+      data: this.dataPadrao(mesVisualizado, anoVisualizado),
       categoriaId: '',
     });
     this.carregarCategorias(tipo);
@@ -257,6 +258,19 @@ export class FormularioLancamento {
     const mes = String(hoje.getMonth() + 1).padStart(2, '0');
     const dia = String(hoje.getDate()).padStart(2, '0');
     return `${ano}-${mes}-${dia}`;
+  }
+
+  // Se o mês/ano visualizado no Painel for o atual, usa a data de hoje. Senão, usa o
+  // primeiro dia do mês visualizado, pra não cair fora do mês que a pessoa está olhando.
+  private dataPadrao(mesVisualizado: number, anoVisualizado: number): string {
+    const hoje = new Date();
+    const mesReal = hoje.getMonth() + 1;
+    const anoReal = hoje.getFullYear();
+    if (mesVisualizado === mesReal && anoVisualizado === anoReal) {
+      return this.dataDeHoje();
+    }
+    const mes = String(mesVisualizado).padStart(2, '0');
+    return `${anoVisualizado}-${mes}-01`;
   }
 
   private carregarCategorias(tipo: TipoLancamento): void {

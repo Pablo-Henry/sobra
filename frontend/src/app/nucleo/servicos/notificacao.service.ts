@@ -17,13 +17,9 @@ export class NotificacaoService {
   }
 
   private mostrar(icone: SweetAlertIcon, mensagem: string): void {
-    let posicao: 'top' | 'top-end' = 'top';
-    if (window.matchMedia('(min-width: 992px)').matches) {
-      posicao = 'top-end';
-    }
     Swal.fire({
       toast: true,
-      position: posicao,
+      position: 'bottom-end',
       icon: icone,
       text: mensagem, // "text" escapa HTML; nunca usar "html" com dados do usuário
       showConfirmButton: false,

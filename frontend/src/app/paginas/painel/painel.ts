@@ -157,7 +157,7 @@ export class Painel implements OnDestroy {
   }
 
   protected abrirNovoLancamento(): void {
-    this.formularioLancamento().abrirParaCriar(this.tipoVisivel());
+    this.formularioLancamento().abrirParaCriar(this.tipoVisivel(), this.mesSelecionado(), this.anoSelecionado());
   }
 
   protected editarLancamento(lancamento: Lancamento): void {
