@@ -1,13 +1,12 @@
 import { Component, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { NgxMaskDirective } from 'ngx-mask';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { CategoriasService } from '../../../nucleo/servicos/categorias.service';
 import { LancamentosService } from '../../../nucleo/servicos/lancamentos.service';
 import { ConfirmacaoService, OpcoesConfirmacao } from '../../../nucleo/servicos/confirmacao.service';
-import { Categoria, CriarLancamentoDto, ErroApi, Lancamento, TipoLancamento } from '../../../nucleo/modelos';
+import { AtualizarLancamentoDto, Categoria, CriarLancamentoDto, ErroApi, Lancamento, TipoLancamento } from '../../../nucleo/modelos';
 import { MENSAGENS, formatarMensagem } from '../../../nucleo/mensagens';
 import { centavosParaReais, formatarBrl, reaisParaCentavos } from '../../../compartilhado/utilitarios/dinheiro';
 import { textoLivreValidador } from '../../../compartilhado/validadores/texto-livre.validador';
@@ -40,6 +39,11 @@ export class FormularioLancamento {
   protected readonly estadoCategorias = signal<'carregando' | 'pronto' | 'erro'>('pronto');
   protected readonly enviando = signal(false);
 
+  // Mês/ano que o Painel estava mostrando quando o modal de criação foi aberto.
+  // É o período em que o lançamento vai nascer (não depende mais da data da compra).
+  private mesAoAbrir = 0;
+  private anoAoAbrir = 0;
+
   readonly salvo = output<LancamentoSalvo>();
 
   protected readonly mensagensDescricao = {
@@ -52,7 +56,6 @@ export class FormularioLancamento {
     max: MENSAGENS.campos.valor,
   };
   protected readonly mensagensData = {
-    required: MENSAGENS.campos.obrigatorio,
     dataLancamento: MENSAGENS.campos.dataLancamento,
   };
   protected readonly mensagensCategoria = {
@@ -65,7 +68,7 @@ export class FormularioLancamento {
     valor: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(0.01), Validators.max(10000000)],
     }),
-    data: new FormControl('', { nonNullable: true, validators: [Validators.required, dataLancamentoValidador] }),
+    data: new FormControl('', { nonNullable: true, validators: [dataLancamentoValidador] }),
     categoriaId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
@@ -90,14 +93,16 @@ export class FormularioLancamento {
   }
 
   // Abre o modal já marcado com o tipo do toggle ativo no Painel.
-  // A data padrão depende do mês/ano que o Painel está mostrando, não só da data real de hoje.
+  // O lançamento nasce pertencendo ao mês/ano que o Painel está mostrando.
   abrirParaCriar(tipo: TipoLancamento, mesVisualizado: number, anoVisualizado: number): void {
     this.lancamentoEmEdicao.set(null);
+    this.mesAoAbrir = mesVisualizado;
+    this.anoAoAbrir = anoVisualizado;
     this.formulario.reset({
       tipo,
       descricao: '',
       valor: null,
-      data: this.dataPadrao(mesVisualizado, anoVisualizado),
+      data: '',
       categoriaId: '',
     });
     this.carregarCategorias(tipo);
@@ -106,11 +111,15 @@ export class FormularioLancamento {
 
   abrirParaEditar(lancamento: Lancamento): void {
     this.lancamentoEmEdicao.set(lancamento);
+    let dataFormulario = '';
+    if (lancamento.data) {
+      dataFormulario = lancamento.data;
+    }
     this.formulario.reset({
       tipo: lancamento.tipo,
       descricao: lancamento.descricao,
       valor: centavosParaReais(lancamento.valorEmCentavos),
-      data: lancamento.data,
+      data: dataFormulario,
       categoriaId: lancamento.categoria.id,
     });
     this.carregarCategorias(lancamento.tipo);
@@ -155,45 +164,67 @@ export class FormularioLancamento {
       this.formulario.markAllAsTouched();
       return;
     }
-    const dados = this.montarDados();
+    const valores = this.formulario.getRawValue();
+    const descricao = valores.descricao.trim();
+    const valorEmCentavos = reaisParaCentavos(Number(valores.valor));
     let confirmado = false;
     if (this.lancamentoEmEdicao()) {
       confirmado = await this.confirmarComDialogoFechado({
         titulo: 'Salvar alterações?',
-        mensagem: `O lançamento "${dados.descricao}" será atualizado.`,
+        mensagem: `O lançamento "${descricao}" será atualizado.`,
         textoBotao: 'Salvar alterações',
       });
     } else {
       let nomeTipo = 'saída';
-      if (dados.tipo === 'ENTRADA') {
+      if (valores.tipo === 'ENTRADA') {
         nomeTipo = 'entrada';
+      }
+      // Só menciona o dia na frase de confirmação quando a data da compra foi preenchida.
+      let trechoData = '';
+      if (valores.data) {
+        trechoData = ` no dia ${this.formatarData(valores.data)}`;
       }
       confirmado = await this.confirmarComDialogoFechado({
         titulo: `Registrar ${nomeTipo}?`,
-        mensagem: `${dados.descricao} · ${formatarBrl(dados.valorEmCentavos)} em ${this.nomeCategoria(dados.categoriaId)} no dia ${this.formatarData(dados.data)}.`,
+        mensagem: `${descricao} · ${formatarBrl(valorEmCentavos)} em ${this.nomeCategoria(valores.categoriaId)}${trechoData}.`,
         textoBotao: 'Registrar',
       });
     }
     if (!confirmado) {
       return;
     }
-    this.enviar(dados);
+    const lancamentoAtual = this.lancamentoEmEdicao();
+    if (lancamentoAtual) {
+      this.enviarEdicao(lancamentoAtual.id, this.montarDadosEdicao());
+    } else {
+      this.enviarCriacao(this.montarDadosCriacao());
+    }
   }
 
-  private enviar(dados: CriarLancamentoDto): void {
+  private enviarCriacao(dados: CriarLancamentoDto): void {
     this.enviando.set(true);
-    const lancamentoAtual = this.lancamentoEmEdicao();
-    let requisicao: Observable<Lancamento>;
-    if (lancamentoAtual) {
-      requisicao = this.lancamentosService.atualizar(lancamentoAtual.id, dados);
-    } else {
-      requisicao = this.lancamentosService.criar(dados);
-    }
-    requisicao.subscribe({
+    this.lancamentosService.criar(dados).subscribe({
       next: (lancamento) => {
         this.enviando.set(false);
         this.aberto.set(false);
-        this.salvo.emit({ lancamento, criado: !lancamentoAtual });
+        this.salvo.emit({ lancamento, criado: true });
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.enviando.set(false);
+        this.aplicarErrosDaApi(erro);
+        // A confirmação já fechou o <dialog>; se a API falhar, reabre para a pessoa tentar de novo.
+        this.elementoDialogo().nativeElement.showModal();
+      },
+    });
+  }
+
+  private enviarEdicao(id: string, dados: AtualizarLancamentoDto): void {
+    this.enviando.set(true);
+    this.lancamentosService.atualizar(id, dados).subscribe({
+      next: (lancamento) => {
+        this.enviando.set(false);
+        this.aberto.set(false);
+        this.salvo.emit({ lancamento, criado: false });
       },
       error: (erro: HttpErrorResponse) => {
         this.enviando.set(false);
@@ -228,15 +259,37 @@ export class FormularioLancamento {
     }
   }
 
-  private montarDados(): CriarLancamentoDto {
+  private montarDadosCriacao(): CriarLancamentoDto {
     const valores = this.formulario.getRawValue();
-    return {
+    const dados: CriarLancamentoDto = {
       tipo: valores.tipo,
       descricao: valores.descricao.trim(),
       valorEmCentavos: reaisParaCentavos(Number(valores.valor)),
-      data: valores.data,
+      mes: this.mesAoAbrir,
+      ano: this.anoAoAbrir,
       categoriaId: valores.categoriaId,
     };
+    if (valores.data) {
+      dados.data = valores.data;
+    }
+    return dados;
+  }
+
+  // mes/ano não entram aqui: são imutáveis depois que o lançamento é criado.
+  // Se a pessoa apagar a data preenchida, não manda a chave (o back-end ainda não
+  // sabe "limpar" a data via PATCH, então isso equivale a não alterá-la).
+  private montarDadosEdicao(): AtualizarLancamentoDto {
+    const valores = this.formulario.getRawValue();
+    const dados: AtualizarLancamentoDto = {
+      tipo: valores.tipo,
+      descricao: valores.descricao.trim(),
+      valorEmCentavos: reaisParaCentavos(Number(valores.valor)),
+      categoriaId: valores.categoriaId,
+    };
+    if (valores.data) {
+      dados.data = valores.data;
+    }
+    return dados;
   }
 
   private nomeCategoria(categoriaId: string): string {
@@ -250,37 +303,6 @@ export class FormularioLancamento {
   private formatarData(data: string): string {
     const [ano, mes, dia] = data.split('-');
     return `${dia}/${mes}/${ano}`;
-  }
-
-  private dataDeHoje(): string {
-    const hoje = new Date();
-    const ano = hoje.getFullYear();
-    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
-    const dia = String(hoje.getDate()).padStart(2, '0');
-    return `${ano}-${mes}-${dia}`;
-  }
-
-  // Se o mês/ano visualizado no Painel for o atual, usa a data de hoje. Senão, usa o
-  // primeiro dia do mês visualizado, pra não cair fora do mês que a pessoa está olhando.
-  private dataPadrao(mesVisualizado: number, anoVisualizado: number): string {
-    const hoje = new Date();
-    const mesReal = hoje.getMonth() + 1;
-    const anoReal = hoje.getFullYear();
-    if (mesVisualizado === mesReal && anoVisualizado === anoReal) {
-      return this.dataDeHoje();
-    }
-    // O Painel deixa navegar pra qualquer ano, mas a data do lançamento só aceita
-    // 01/01/2000 até 31/12 do ano seguinte (mesmo limite de dataLancamentoValidador).
-    let anoLimitado = anoVisualizado;
-    if (anoLimitado < 2000) {
-      anoLimitado = 2000;
-    }
-    const anoMaximo = anoReal + 1;
-    if (anoLimitado > anoMaximo) {
-      anoLimitado = anoMaximo;
-    }
-    const mes = String(mesVisualizado).padStart(2, '0');
-    return `${anoLimitado}-${mes}-01`;
   }
 
   private carregarCategorias(tipo: TipoLancamento): void {

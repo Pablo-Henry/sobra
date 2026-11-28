@@ -75,7 +75,13 @@
         </div>
         <div class="lista-lancamentos-mobile__texto">
           <p class="lista-lancamentos-mobile__descricao">{{ lancamento.descricao }}</p>
-          <p class="lista-lancamentos-mobile__detalhe">{{ lancamento.categoria.nome }} · {{ formatarData(lancamento.data) }}</p>
+          <p class="lista-lancamentos-mobile__detalhe">
+            @if (lancamento.data) {
+              {{ lancamento.categoria.nome }} · {{ formatarData(lancamento.data) }}
+            } @else {
+              {{ lancamento.categoria.nome }}
+            }
+          </p>
         </div>
         <p class="lista-lancamentos-mobile__valor">{{ lancamento.valorEmCentavos | moedaBrl }}</p>
         <div class="lista-lancamentos-mobile__acoes">

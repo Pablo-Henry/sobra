@@ -30,7 +30,9 @@ export interface Lancamento {
   tipo: TipoLancamento;
   descricao: string;
   valorEmCentavos: number;
-  data: string;
+  mes: number;
+  ano: number;
+  data: string | null;
   categoria: Categoria;
   criadoEm: string;
   atualizadoEm: string;
@@ -167,11 +169,13 @@ export interface CriarLancamentoDto {
   tipo: TipoLancamento;
   descricao: string;
   valorEmCentavos: number;
-  data: string;
+  mes: number;
+  ano: number;
+  data?: string;
   categoriaId: string;
 }
 
-// Corpo enviado em PATCH /lancamentos/:id (todos os campos opcionais)
+// Corpo enviado em PATCH /lancamentos/:id (todos os campos opcionais; mes/ano não existem aqui, são imutáveis)
 export interface AtualizarLancamentoDto {
   tipo?: TipoLancamento;
   descricao?: string;

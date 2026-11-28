@@ -52,7 +52,11 @@ export class ListaLancamentos {
     return `Nenhuma ${nomeTipo} em ${this.rotuloMes()}. Que tal registrar a primeira?`;
   }
 
-  protected formatarData(data: string): string {
+  // Lançamento pode não ter data da compra preenchida (ela agora é opcional).
+  protected formatarData(data: string | null): string {
+    if (!data) {
+      return '—';
+    }
     const [ano, mes, dia] = data.split('-');
     return `${dia}/${mes}/${ano}`;
   }
