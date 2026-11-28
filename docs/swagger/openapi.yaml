@@ -294,6 +294,9 @@ paths:
     patch:
       tags: [Lançamentos]
       summary: Editar lançamento
+      description: >-
+        mes e ano são imutáveis depois de criado o lançamento: não podem ser alterados por este endpoint.
+        Se forem enviados no corpo, a API responde 400 (VALIDACAO_FALHOU) em vez de aplicar a mudança.
       parameters:
         - $ref: '#/components/parameters/Id'
       requestBody:
@@ -929,7 +932,7 @@ components:
 
     Lancamento:
       type: object
-      required: [id, tipo, descricao, valorEmCentavos, data, categoria, criadoEm, atualizadoEm]
+      required: [id, tipo, descricao, valorEmCentavos, mes, ano, data, categoria, criadoEm, atualizadoEm]
       properties:
         id:
           type: string
@@ -942,10 +945,22 @@ components:
         valorEmCentavos:
           type: integer
           example: 45890
+        mes:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 11
+          description: Mês em que o lançamento é contado (não muda depois de criado)
+        ano:
+          type: integer
+          minimum: 2000
+          example: 2026
+          description: Ano em que o lançamento é contado (não muda depois de criado)
         data:
-          type: string
+          type: [string, 'null']
           format: date
-          example: '2026-10-05'
+          example: '2026-11-21'
+          description: Data opcional de quando a compra/recebimento realmente aconteceu — só informativo, não define o mês contado
         categoria:
           $ref: '#/components/schemas/Categoria'
         criadoEm:
@@ -958,7 +973,7 @@ components:
     CriarLancamentoDto:
       type: object
       additionalProperties: false
-      required: [tipo, descricao, valorEmCentavos, data, categoriaId]
+      required: [tipo, descricao, valorEmCentavos, mes, ano, categoriaId]
       properties:
         tipo:
           $ref: '#/components/schemas/TipoLancamento'
@@ -973,11 +988,22 @@ components:
           minimum: 1
           maximum: 1000000000
           example: 45890
+        mes:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 11
+          description: Mês em que o lançamento é contado (1 a 12)
+        ano:
+          type: integer
+          minimum: 2000
+          example: 2026
+          description: Ano em que o lançamento é contado, de 2000 até o ano atual + 1
         data:
           type: string
           format: date
-          description: De 2000-01-01 até 31/12 do ano seguinte
-          example: '2026-10-05'
+          description: Data opcional de quando a compra/recebimento realmente aconteceu, de 2000-01-01 até 31/12 do ano seguinte — só informativo, não define o mês contado
+          example: '2026-11-21'
         categoriaId:
           type: string
           format: uuid
@@ -987,7 +1013,10 @@ components:
       type: object
       additionalProperties: false
       minProperties: 1
-      description: Mesmas regras de CriarLancamentoDto, todos os campos opcionais
+      description: >-
+        Mesmas regras de CriarLancamentoDto, exceto mes/ano: esses dois campos são imutáveis depois de
+        criado o lançamento e não existem neste schema. Se forem enviados no corpo, a API responde 400
+        (VALIDACAO_FALHOU) pela validação global de campos desconhecidos. Os demais campos são opcionais.
       properties:
         tipo:
           $ref: '#/components/schemas/TipoLancamento'
